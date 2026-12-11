@@ -5,6 +5,37 @@
 @media (min-width:860px){.news-card.voy-card{width:min(900px,100%)}.voy-body{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;align-items:start}.voy-body #voyMap{margin:12px 0 0}.voy-body .voy-info{margin-top:12px}}
 .voy-card .vhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .voy-card .vhead h2{margin:0}
+@container (min-width:200px){html .device:not(.mini) .key{font-size:clamp(12px,3.6cqi,13px)}}
+html.thC body .device.mini .key{font-size:12px;gap:3px;line-height:1}
+html.thC body .device.mini .key span{width:36px;height:36px}
+html.thC body .device.mini .keys{column-gap:6px}
+@media (max-width:360px){html.thC body .device.mini .key{font-size:0;gap:0}}
+@container (max-width:259px){html .device:not(.mini) .key{font-size:11px}}
+@media (max-width:360px){html.thC body .tabs>.tab,html.thC body .morebtn{min-width:0;flex:1 1 0;padding:6px 2px;font-size:10.5px}}
+.voy-list .vchip{min-height:36px}
+@media (pointer:coarse){.voy-list .vchip{min-height:44px;padding:4px 14px}}
+.voy-lock{margin:10px 0 0}
+.voy-pane .voy-body{display:block!important}.voy-pane #voyMap{max-width:560px;margin:12px 0}.voy-pane .vhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.voy-pane .vhead h2{margin:0}
+.voy-tabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.voy-tabs .vtab{font:inherit;font-size:13px;min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--c-line,#0002);background:transparent;color:inherit;cursor:pointer}
+.voy-tabs .vtab[aria-selected="true"]{border-color:currentColor;font-weight:600}
+.voy-tabs .vtab[aria-disabled="true"]{opacity:.6}
+
+.voy-expe{margin-top:16px;padding-top:14px;border-top:1px solid var(--c-line,#0001)}
+.voy-expe p{margin:4px 0 8px}
+.wildbtn{position:absolute;top:13%;right:4%;z-index:3;font:600 12px/1 var(--body);padding:8px 12px;min-height:32px;border-radius:8px;background:#f7f3e3;color:#14162a;border:2px solid #14162a;box-shadow:0 2px 0 #14162a;cursor:pointer}
+.wildbtn:active{transform:translateY(2px);box-shadow:none}
+.wildbtn:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.device.mini .wildbtn{display:none}
+#pane>.band,#pane>p.band{margin:0 0 12px}
+#optTitle{margin:0 0 12px}
+.nick::placeholder{color:inherit;opacity:.8}
+.nick{border-bottom-style:dashed}
+.nick:focus{border-bottom-style:solid}
+.news-card .newsFoot{position:sticky;bottom:-18px;margin:12px -20px -18px;padding:12px 20px 18px;background:inherit;border-top:1px solid var(--c-line,#0001);z-index:1}
+#newsMore{margin-top:8px}
+.band.bandAct{display:grid;gap:8px}.band.bandAct p{margin:0}.band.bandAct .bandBtns{display:flex;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.alert span{animation:none}}
 #voyMap{display:block;width:100%;height:auto;aspect-ratio:240/176;image-rendering:pixelated;border-radius:12px;margin:12px 0;cursor:pointer;background:#2f6fb5}
 .voy-info{min-height:132px}
 .voy-info .vdesc{margin:6px 0 8px}
@@ -211,6 +242,7 @@ select{min-height:42px;padding:7px;border:2px solid var(--line);border-radius:6p
     <div class="bezel"><div class="lcd">
       <canvas id="lcd" width="160" height="144" aria-label="Écran de jeu : touche ton Pokémon pour le câliner"></canvas>
       <div class="msg" id="msg" role="status"></div>
+      <button class="wildbtn" id="wildBtn" type="button" hidden>Capturer</button>
       <div class="menu" id="menu" hidden></div>
     </div></div>
     <nav class="keys" aria-label="Soins">
@@ -225,6 +257,7 @@ select{min-height:42px;padding:7px;border:2px solid var(--line);border-radius:6p
   <section class="book" aria-label="Carnet">
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="fiche" type="button">Compagnon</button>
+      <button class="tab" role="tab" data-tab="voyage" type="button">Voyage</button>
       <button class="tab" role="tab" data-tab="sac" type="button">Sac</button>
       <button class="tab" role="tab" data-tab="gym" type="button">Combats</button>
       <button class="tab" role="tab" data-tab="dex" type="button">Pokédex</button>
@@ -417,14 +450,15 @@ function sleepKey(){const p=S.pet;if(!p||busy()||p.ko){guard();return}
   else{p.asleep=true;p.sleepBy='user';flash(`Bonne nuit, ${petName(p)}.`)}beep(SND.tap);touch();paint()}
 
 /* ---------- Menus de l'écran ---------- */
-function openMenu(title,opts,back=true,cols2=true){const m=$('menu');m.hidden=false;$('msg').hidden=true;
+function openMenu(title,opts,back=true,cols2=true){title=frSp(title);const m=$('menu');m.hidden=false;$('msg').hidden=true;
   m.innerHTML=(title?`<h3>${esc(title)}</h3>`:'')+opts.map((o,i)=>`<button type="button" data-i="${i}">${esc(o.l)}</button>`).join('')+(back?'<button type="button" class="back" data-b="1">Retour</button>':'');
   m.onclick=e=>{const b=e.target.closest('button');if(!b)return;beep(SND.tap);if(b.dataset.b)return closeMenu();opts[+b.dataset.i].f()};
   const f=m.querySelector('button');if(f&&document.activeElement&&document.activeElement.closest('.keys'))f.focus()}
 function closeMenu(){$('menu').classList.remove('fight');$('menu').hidden=true;$('msg').hidden=false;$('menu').onclick=null}
+$('wildBtn').addEventListener('click',e=>{e.stopPropagation();beep(SND.tap);startCapture()});
 $('kFeed').onclick=()=>{if(guard())openMenu('Que veux-tu lui donner ?',FOODS.map((f,i)=>({l:f.n,f:()=>feed(i)})))};
 $('kPlay').onclick=()=>{if(!guard())return;if(S.pet.energy<12){flash(`${petName(S.pet)} est trop fatigué pour jouer.`);return}
-  const o=[{l:'Mini-jeux',f:()=>openMenu('Quel jeu ?',[{l:'Qui est-ce ?',f:startQuiz},{l:'Attrape-baies',f:startCatch},{l:'Mémoire',f:startMemo},{l:'Rythme',f:startRhythm}])},{l:'Voyage',f:openVoyage},{l:'Pêche',f:startFish},{l:'Combat',f:()=>teamFirst('train')}];if(S.wild)o.unshift({l:'Capturer '+nameOf(S.wild.id),f:startCapture});
+  const o=[{l:'Mini-jeux',f:()=>openMenu('Quel jeu ?',[{l:'Qui est-ce ?',f:startQuiz},{l:'Attrape-baies',f:startCatch},{l:'Mémoire',f:startMemo},{l:'Rythme',f:startRhythm}])},{l:'Pêche',f:startFish},{l:'Combat',f:()=>teamFirst('train')}];if(S.wild)o.unshift({l:'Capturer '+nameOf(S.wild.id),f:startCapture});
   openMenu('Que faire ?',o)};
 function expeMenu(){const P=PACE[S.opt.pace],lb=h=>{const m=Math.round(h*60/P);return m<60?m+' min':(m/60)+' h'};openMenu('Combien de temps ?',[1,3,8].map(h=>({l:lb(h),f:()=>startExpe(h)})))}
 $('kWash').onclick=()=>wash();$('kHeal').onclick=()=>heal();$('kSleep').onclick=()=>sleepKey();
@@ -535,14 +569,19 @@ function renderEvo(now){const e=now-G.t0,a=sprite(G.from,G.sh),b=sprite(G.to,G.s
 
 /* ---------- Texte de l'écran ---------- */
 let msgUntil=0;
-function setMsg(t){$('msg').textContent=t}
+const frSp=t=>String(t).replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
+function setMsg(t){$('msg').textContent=frSp(t)}
 function flash(t,ms=3200){if(!$('menu').hidden)closeMenu();setMsg(t);msgUntil=Date.now()+ms}
 function status(p){
-  if(S.wild&&mode==='idle')return{t:`${S.wild.shiny?'Chromatique ! ':''}${nameOf(S.wild.id)} sauvage ! Touche-le.`,ic:null};
-  if(p.away)return p.away.done?{t:`${petName(p)} est de retour ! Touche l'écran.`}:{t:`${petName(p)} est en expédition. Retour dans ${fmtGap(p.away.until-Date.now())}.`};
+  const wild=S.wild&&mode==='idle'?{t:`${S.wild.shiny?'Chromatique ! ':''}${nameOf(S.wild.id)} sauvage ! Touche Capturer.`,ic:null}:null;
+  if(p.away)return wild||( p.away.done?{t:`${petName(p)} est de retour ! Touche l'écran.`}:{t:`${petName(p)} est en expédition. Retour dans ${fmtGap(p.away.until-Date.now())}.`});
   if(p.ko)return{t:`${petName(p)} est K.O. Touche Soigner.`,ic:'star',c:'#e0a000',k:'kHeal'};
-  if(p.asleep)return{t:`${petName(p)} dort.`};
   if(p.sick)return{t:`${petName(p)} est malade. Donne-lui une Potion.`,ic:'cross',c:'#3fbf6a',k:'kHeal'};
+  if(p.asleep)return{t:`${petName(p)} dort.`};
+  if(p.hunger<20)return{t:`${petName(p)} a très faim. Touche Manger.`,ic:'berry',c:'#e0483c',k:'kFeed'};
+  if(p.clean<20||(p.poops>1&&p.clean<40))return{t:`${petName(p)} est tout sale. Touche Laver.`,ic:'drop',c:'#3f8fdc',k:'kWash'};
+  if(p.energy<15)return{t:`${petName(p)} n'en peut plus. Touche Dormir.`,ic:'z',c:'#5b5bd6',k:'kSleep'};
+  if(wild)return wild;
   if(evoReady(p))return{t:`${petName(p)} brille ! Touche-le.`,ic:'star',c:'#e0a000'};
   if(p.nature==='drama'&&p.hunger<55)return{t:`${petName(p)} jure qu'il n'a pas mangé depuis 1 000 ans.`,ic:'berry',c:'#e0483c',k:'kFeed'};
   if(p.hunger<30)return{t:`${petName(p)} a faim.`,ic:'berry',c:'#e0483c',k:'kFeed'};
@@ -557,7 +596,8 @@ function refreshMsg(){
   const hint=S.pet&&mode==='idle'?status(S.pet).k:null;
   ['kFeed','kPlay','kWash','kHeal','kSleep'].forEach(id=>{$(id).classList.toggle('alert',id===hint);$(id).setAttribute('aria-disabled',mode==='idle'?'false':'true')});
   document.title=(hint?'(!) ':'')+'PokéNid';
-  if(['quiz','catch','evo','capture','battle','fish','memo','rhythm','walk'].includes(mode)||Date.now()<msgUntil||!$('menu').hidden)return;
+  {const wb=$('wildBtn');if(wb){const on=!!(S.wild&&mode==='idle'&&S.pet&&$('menu').hidden);wb.hidden=!on;if(on)wb.setAttribute('aria-label','Capturer '+nameOf(S.wild.id))}}
+  if(['quiz','catch','evo','capture','battle','fish','memo','rhythm','walk','travel'].includes(mode)||Date.now()<msgUntil||!$('menu').hidden)return;
   let t='';if(mode==='none')t=loadTried?'Charge pokelabel.html pour commencer.':'Chargement des Pokémon…';else if(mode==='empty')t='Touche l\'écran pour prendre ton œuf mystère.';else if(mode==='egg')t='Touche l\'œuf pour le réchauffer !';else if(S.pet)t=status(S.pet).t;
   setMsg(t);
 }
@@ -574,7 +614,7 @@ lcd.addEventListener('pointermove',catchMove);
 
 /* ---------- Carnet ---------- */
 function bar(v,neutral){const c=neutral?'':v<30?'low':v<60?'mid':'';return `<div class="bar"><i class="${c}" style="width:${Math.round(v)}%"></i></div>`}
-function chips(id){return dex(id).t.map(t=>`<span class="chip" style="background:${T[t][1]}">${T[t][0]}</span>`).join('')}
+function chips(id){return dex(id).t.map(t=>`<span class="chip" style="background:${T[t][1]};color:${inkOn(T[t][1])}">${T[t][0]}</span>`).join('')}
 function chainOf(id){const r=root(id),seen=[];(function w(i){seen.push(i);kids(i).forEach(w)})(r);return seen.filter(i=>i<=SPR.imgs.length)}
 function renderFiche(){
   if(!SPR&&!loadTried)return `<div class="stack"><h2>Chargement des Pokémon…</h2><p class="small">Connexion à la base de sprites.</p></div>`;
@@ -595,7 +635,7 @@ function renderFiche(){
     <div><h3 class="sub" style="margin-top:4px">Évolution</h3><div class="chain">${chainOf(id).map((i,n,a)=>`${n?`<span>${a[n-1]!==dex(i).prev?'ou':'›'}</span>`:''}<img alt="${esc(nameOf(i))}" title="${esc(nameOf(i))}" class="${S.dex[i]>=2?'':'un'}" src="${url(i)}">`).join('')}</div>
     <p class="prog">${!k.length?'Forme finale. Tu peux le laisser à la pension et faire éclore un autre œuf.':evoReady(p)?`Prêt à évoluer. Touche ${esc(petName(p))} sur l'écran.`:`Temps : ${Math.round(ag)} %${left>0?` (encore ${fmtGap(left*36e5)})`:''}. Lien : ${Math.round(p.bond)} sur 40 requis.`}${k.some(i=>dex(i).cond)?`<br>Conditions : ${k.map(i=>esc(nameOf(i))+(dex(i).cond?' ('+condText(dex(i).cond)+')':'')).join(', ')}.`:''}</p></div>
     ${p.level>=100?`<div class="band"><b>${esc(petName(p))} est au sommet.</b> Il peut entrer au Panthéon : il y reste exposé et laisse +10 % d'expérience à tous tes Pokémon.<div class="row" style="margin-top:8px"><button class="btn primary" type="button" data-x="retire">Entrer au Panthéon</button></div></div>`:''}
-    ${!p.away?`<div class="row"><button class="btn" type="button" data-compexpe="1">Expédition</button><span class="small">${esc(petName(p))} part seul, tu ne pourras plus jouer avec lui pendant ce temps.</span></div>`:''}
+    ${!p.away?`<div class="row"><button class="btn" type="button" data-voyopen="1">Partir</button><span class="small">En voyage avec ${esc(petName(p))} tout de suite, ou seul en expédition pendant quelques heures.</span></div>`:''}
     ${eggLeft()>0?`<div><p class="small">Prochain œuf mystère dans ${fmtGap(eggLeft())}.</p>${eggButtons()}</div>`:`<div class="row"><button class="btn" type="button" data-do="egg">Nouvel œuf</button><span class="small">${esc(petName(p))} ira à la pension.</span></div>`}
     <div><h3 class="sub" style="margin-top:4px">Carte d'identité</h3><canvas id="idCard" class="idcard" width="1011" height="638" aria-label="Carte d'identité de ${esc(petName(p))}"></canvas>
       <div class="row crop"><span class="small">Cadrage</span><button class="btn" type="button" data-crop="l" aria-label="Vers la gauche">◀</button><button class="btn" type="button" data-crop="r" aria-label="Vers la droite">▶</button><button class="btn" type="button" data-crop="u" aria-label="Vers le haut">▲</button><button class="btn" type="button" data-crop="d" aria-label="Vers le bas">▼</button><button class="btn" type="button" data-crop="in" aria-label="Zoomer">+</button><button class="btn" type="button" data-crop="out" aria-label="Dézoomer">−</button><button class="btn" type="button" data-crop="auto">Recentrer</button></div>
@@ -607,7 +647,7 @@ function renderPicker(){const l=eggLeft(),pen=S.pension.some(q=>q.stage!=='egg')
 function pickerCells_unused(q){q=norm(q);return DEX.map((d,i)=>i+1).filter(i=>!dex(i).prev&&i<=SPR.imgs.length&&(!q||norm(nameOf(i)).includes(q)||String(i)===q)).map(i=>`<button class="cell" type="button" data-egg="${i}"><img loading="lazy" alt="" src="${url(i)}">${esc(nameOf(i))}</button>`).join('')||'<p class="small">Aucun Pokémon de base ne correspond.</p>'}
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 function renderDex(){if(!SPR)return noSpr();const v=Object.values(S.dex),r=v.filter(x=>x>=2).length,s=v.filter(x=>x===1).length,sh=Object.keys(S.shinies).length;
-  return `<div class="stack"><div><h2>${r} obtenus sur ${SPR.imgs.length}</h2><p class="small">${s} autres seulement vus. ${sh} chromatique${sh>1?'s':''}. Les Pokémon en couleur sont ceux que tu as rencontrés.</p></div>
+  return `<div class="stack"><div><h2>${r} obtenu${r>1?'s':''} sur ${SPR.imgs.length}</h2><p class="small">${s} autre${s>1?'s':''} seulement vu${s>1?'s':''}. ${sh} chromatique${sh>1?'s':''}. Les Pokémon en couleur sont ceux que tu as rencontrés.</p></div>
   <div class="grid">${SPR.imgs.map((_,i)=>{const id=i+1,st=S.dex[id];return `<div class="cell ${st?'':'un'} ${st>=2?'raised':''}"><img loading="lazy" alt="" src="${url(id,!!S.shinies[id])}">${st?(S.shinies[id]?'★ ':'')+esc(nameOf(id)):'n° '+id}</div>`}).join('')}</div></div>`}
 function noSpr(){return `<p>Charge d'abord pokelabel.html dans l'onglet Compagnon.</p>`}
 let relArm=-1;
@@ -646,8 +686,9 @@ function renderOptions(){const o=S.opt,r=(v,l)=>`<label><input type="radio" name
   <div class="row"><button class="btn danger" type="button" data-do="reset" id="resetBtn">Tout effacer</button></div></div>`}
 function renderPane(){
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  $('pane').innerHTML={fiche:renderFiche,sac:renderSac,gym:renderGym,dex:renderDex,pension:renderPension,journal:renderLog,amis:renderAmis,succes:renderSucces,options:renderOptions}[tab]();
+  $('pane').innerHTML={fiche:renderFiche,voyage:renderVoyage,sac:renderSac,gym:renderGym,dex:renderDex,pension:renderPension,journal:renderLog,amis:renderAmis,succes:renderSucces,options:renderOptions}[tab]();
   if($('idCard'))drawCard();
+  if(tab==='voyage')voyMount();
   if($('friendCard'))drawFriend();
 }
 function applyColors(){const p=S.pet,t=p?dex(p.id).t[0]:0,r=document.documentElement.style,k=S.opt.keys||'#fbfcfe';r.setProperty('--shell',S.opt.shell||(t?T[t][1]:'#2fb3a6'));r.setProperty('--key',k);
@@ -701,7 +742,7 @@ const HAT_POOL=['cap','bow','melon','glasses','star','straw','bandana','flowers'
 Object.keys(HATS).forEach(k=>{ICON['h_'+k]=HATS[k][2]});
 const NATURES={gourmand:['Gourmand','Il a faim plus vite et adore ça.'],flemmard:['Flemmard','Il se fatigue très vite.'],farceur:['Farceur','Il cache parfois tes affaires.'],drama:['Drama queen','Le moindre souci est une tragédie.'],curieux:['Curieux','Il rapporte plus de trésors d\'expédition.']};
 const MOVE={1:['Vive-Attaque','Plaquage'],2:['Mawashi Geri','Close Combat'],3:['Cru-Aile','Piqué'],4:['Dard-Venin','Bomb-Beurk'],5:['Tir de Boue','Séisme'],6:['Jet-Pierres','Éboulement'],7:['Piqûre','Plaie-Croix'],8:['Léchouille','Ball\'Ombre'],9:['Griffe Acier','Tête de Fer'],10:['Flammèche','Lance-Flammes'],11:['Pistolet à O','Surf'],12:['Fouet Lianes','Tranch\'Herbe'],13:['Éclair','Tonnerre'],14:['Choc Mental','Psyko'],15:['Poudreuse','Laser Glace'],16:['Draco-Rage','Dracogriffe'],17:['Morsure','Mâchouille']};
-const GYMS=[{n:'Pierre',b:'Roche',t:6,l:10,team:[74,95],prize:'T'},{n:'Ondine',b:'Cascade',t:11,l:16,team:[120,121],prize:'W'},{n:'Major Bob',b:'Foudre',t:13,l:22,team:[100,25,26],prize:'K'},{n:'Erika',b:'Prisme',t:12,l:28,team:[71,114,45],prize:'L'},{n:'Koga',b:'Âme',t:4,l:34,team:[109,89,110],prize:'M'},{n:'Morgane',b:'Marais',t:14,l:40,team:[64,122,65],prize:'U'},{n:'Auguste',b:'Volcan',t:10,l:46,team:[58,77,59],prize:'F'},{n:'Giovanni',b:'Terre',t:5,l:52,team:[111,51,112],prize:'D'}];
+const GYMS=[{n:'Pierre',b:'Roche',t:6,l:10,team:[74,95],prize:'T',at:'quartz'},{n:'Ondine',b:'Cascade',t:11,l:16,team:[120,121],prize:'W',at:'port'},{n:'Major Bob',b:'Foudre',t:13,l:22,team:[100,25,26],prize:'K',at:'lavande'},{n:'Erika',b:'Prisme',t:12,l:28,team:[71,114,45],prize:'L',at:'jardins'},{n:'Koga',b:'Âme',t:4,l:34,team:[109,89,110],prize:'M',at:'bois'},{n:'Morgane',b:'Marais',t:14,l:40,team:[64,122,65],prize:'U',at:'etang'},{n:'Auguste',b:'Volcan',t:10,l:46,team:[58,77,59],prize:'F',at:'ile'},{n:'Giovanni',b:'Terre',t:5,l:52,team:[111,51,112],prize:'D',at:'dunes'}];
 const eff=(a,d)=>[0,.5,1,2][+CHART[(a-1)*17+d-1]];
 const GAGS={143:['Ronflex ronfle si fort que l\'écran vibre.','Ronflex a mangé la Baie. Et le plateau.'],129:['Magicarpe utilise Trempette. Rien ne se passe.','Magicarpe regarde le mur. Le mur gagne.','Magicarpe saute. Il retombe. Fin de l\'épisode.'],54:['Psykokwak a mal à la tête. Encore.','Psykokwak a oublié pourquoi il est là.'],132:['Métamorph essaie d\'imiter ton écran.'],133:['Évoli hésite entre sept carrières.','Évoli boude : tu as regardé un autre Pokémon.'],25:['Pikachu refuse de rentrer dans sa Poké Ball.','Pikachu a grillé un pixel. Pardon.'],39:['Rondoudou chante. Tout le monde s\'endort. Il est vexé.'],79:['Ramoloss a compris ta blague de mardi dernier.'],94:['Ectoplasma te fixe depuis l\'intérieur de l\'écran.'],52:['Miaouss a trouvé une pièce. Il ne te la donnera pas.'],16:['Roucool tape à la vitre. Il n\'y a pas de vitre.'],10:['Chenipan a mangé une feuille. C\'était le mode d\'emploi.'],202:['Qulbutoké dit : « Qulbutoké ! » C\'est tout.'],185:['Simularbre fait semblant d\'être un arbre. Il n\'a jamais été aussi crédible.'],113:['Leveinard tente de te vendre un œuf. Refuse.'],151:['Mew est passé. Personne ne l\'a vu.'],393:['Tiplouf glisse. Il prétend que c\'était voulu.'],175:['Togepi casse tout. Il est mignon, alors ça passe.'],137:['Porygon fait une mise à jour. Redémarrage dans 3 ans.']};
 const NATLINE={gourmand:['{n} regarde la Baie comme un coucher de soleil.','{n} demande si le menu a changé.'],flemmard:['{n} a marché 3 pas. Il veut un congé.','{n} dort les yeux ouverts.'],farceur:['{n} a caché une chaussette dans le menu.','{n} a inversé deux pixels pour voir.','{n} fait semblant de s\'évanouir. Il rigole.'],drama:['{n} soupire. Personne ne le comprend.','{n} rédige ses mémoires.'],curieux:['{n} a démonté un coin de l\'écran.','{n} veut savoir ce qu\'il y a derrière la coque.']};
@@ -878,7 +919,7 @@ function seasonBand(){const s=season(),k=wxKind(),lw=legWeek(),now=Date.now(),ou
   return out.map(t=>`<p class="band">${t}</p>`).join('')}
 
 /* Combats d'équipe */
-const JOHTO=[{n:'Albert',b:'Zéphyr',t:3,l:66,team:[22,227,18],prize:'hyper'},{n:'Hector',b:'Essaim',t:7,l:69,team:[123,214,212],prize:'H'},{n:'Blanche',b:'Plaine',t:1,l:72,team:[36,203,241],prize:'A'},{n:'Mortimer',b:'Brume',t:8,l:75,team:[93,200,94],prize:'D'},{n:'Chuck',b:'Choc',t:2,l:78,team:[57,62,237],prize:'candy'},{n:'Jasmine',b:'Minéral',t:9,l:81,team:[82,227,208],prize:'K'},{n:'Frédo',b:'Glacier',t:15,l:84,team:[86,221,87],prize:'I'},{n:'Sandra',b:'Lever',t:16,l:87,team:[148,230,149],prize:'master'}];
+const JOHTO=[{n:'Albert',b:'Zéphyr',t:3,l:66,team:[22,227,18],prize:'hyper',at:'mouettes'},{n:'Hector',b:'Essaim',t:7,l:69,team:[123,214,212],prize:'H',at:'lanternes'},{n:'Blanche',b:'Plaine',t:1,l:72,team:[36,203,241],prize:'A',at:'havre'},{n:'Mortimer',b:'Brume',t:8,l:75,team:[93,200,94],prize:'D',at:'sombre'},{n:'Chuck',b:'Choc',t:2,l:78,team:[57,62,237],prize:'candy',at:'phare'},{n:'Jasmine',b:'Minéral',t:9,l:81,team:[82,227,208],prize:'K',at:'forge'},{n:'Frédo',b:'Glacier',t:15,l:84,team:[86,221,87],prize:'I',at:'temple'},{n:'Sandra',b:'Lever',t:16,l:87,team:[148,230,149],prize:'master',at:'cime'}];
 GYMS.push(...JOHTO);
 const LEAGUE=[{n:'Olga',t:15,l:56,team:[87,91,124,131]},{n:'Aldo',t:2,l:58,team:[95,107,106,68]},{n:'Agatha',t:8,l:60,team:[42,93,24,94]},{n:'Peter',t:16,l:62,team:[130,148,142,149]},{n:'Régis',t:1,l:65,team:[18,65,112,59,9]}];
 const KANTO=[0,1,2,3,4,5,6,7],JOH=[8,9,10,11,12,13,14,15],hasAll=a=>a.every(i=>S.badges.includes(i));
@@ -913,11 +954,11 @@ function endBattle(win,fled){const p=S.pet,sp=G.spec||{},kind=G.kind,gi=G.gi,who
   const heal=k=>mine.map(f=>f.hp<=0?Math.round(f.max*.2):Math.min(f.max,f.hp+Math.round(f.max*k)));
   if(kind==='gym'){const y=GYMS[gi];earn(S.badges.includes(gi)?0:(gi<8?300+gi*100:1000));
     if(!S.badges.includes(gi)){S.badges.push(gi);give(y.prize);give(gi>=4?'hyper':'super',3);log(`Badge ${y.b} gagné contre ${y.n} !`);flash(`Badge ${y.b} gagné ! ${ITEMS[y.prize][0]} et 3 ${gi>=4?'Hyper':'Super'} Balls.`,6000);
-      if(gi<8&&hasAll(KANTO)){give('master');giveHat('crown');giveHat('grad');log(fill('{n} a les 8 badges de Kanto. Le Conseil 4 l\'attend.',p));flash('Les 8 badges ! Couronne, Toque et Master Ball. Le Conseil 4 est ouvert.',7000)}
-      if(gi>=8&&hasAll(JOH)){give('master');earn(4000);log('Les 8 badges de Johto !');flash('Les 8 badges de Johto ! Master Ball et 4 000 ₽.',7000)}}
+      if(gi<8&&hasAll(KANTO)){give('master');giveHat('crown');giveHat('grad');log(fill('{n} a les 8 badges d\'Aubeval. La Ligue l\'attend au Plateau Céleste.',p));flash('Les 8 badges d\'Aubeval ! Couronne, Toque et Master Ball. La Ligue t\'attend au Plateau Céleste.',7000)}
+      if(gi>=8&&hasAll(JOH)){give('master');earn(4000);log('Les 8 badges de l\'Archipel des Embruns !');flash('Les 8 badges de l\'Archipel ! Master Ball et 4 000 ₽.',7000)}}
     else flash(`Tu as battu ${who} de nouveau.`,3500)}
   else if(kind==='league'){if(sp.stage<LEAGUE.length-1){const nx=sp.stage+1,ks=heal(.3);flash(`${who} est vaincu ! ${LEAGUE[nx].n} t'attend.`,2500);touch();paint();setTimeout(()=>startBattle(leagueSpec(nx,ks),true),2700);return}
-    S.league.wins++;const lg=earn(S.league.wins===1?3000:800);give('master');log(`${petName(p)} et son équipe battent le Maître Régis. Champions de la Ligue !`);flash(S.league.wins===1?`Champion de la Ligue ! ${lg} ₽ et une Master Ball. Johto est ouvert.`:`Champion de la Ligue, encore ! ${lg} ₽ et une Master Ball.`,7000)}
+    S.league.wins++;const lg=earn(S.league.wins===1?3000:800);give('master');log(`${petName(p)} et son équipe battent ${LEAGUE[4].n}, Maître de la Ligue d'Aubeval !`);flash(S.league.wins===1?`Champion de la Ligue ! ${lg} ₽ et une Master Ball. L'Archipel des Embruns est ouvert : prends le bateau à Port-Écume.`:`Champion de la Ligue, encore ! ${lg} ₽ et une Master Ball.`,7000)}
   else if(kind==='tower'){const f=sp.floor,ks=heal(.25),gain=earn(f*15,1);S.tower.best=Math.max(S.tower.best||0,f);touch();paint();openMenu(`Étage ${f} réussi !${gain?` +${gain} ₽`:''}`,[{l:'Étage suivant',f:()=>{closeMenu();startBattle(towerSpec(f+1,ks),true)}},{l:'Arrêter',f:()=>{closeMenu();flash(`Tu t'arrêtes à l'étage ${f}. Record : ${S.tower.best}.`)}}],false);return}
   else if(kind==='friend'){const n=earn(100,1);S.st.fwin=st('fwin')+1;flash(`Tu as battu l'équipe de ${who} !${n?` +${n} ₽`:''}`,4000)}
   else flash(`${petName(p)} gagne le combat`,3500);
@@ -990,7 +1031,7 @@ const ACH=[['repas','Premier repas','Nourrir 1 fois',()=>st('feed')>=1,100],['go
  ['v1','Première victoire','Gagner 1 combat',()=>st('win')>=1,200],['v50','Combattant','Gagner 50 combats',()=>st('win')>=50,2000],['v250','Vétéran','Gagner 250 combats',()=>st('win')>=250,6000],['evo1','Métamorphose','1 évolution',()=>st('evo')>=1,300],['evo20','Évolutionniste','20 évolutions',()=>st('evo')>=20,3000],
  ['nid5','Nounou','Faire éclore 5 œufs',()=>st('hatch')>=5,800],['nid20','Éleveur','Faire éclore 20 œufs',()=>st('hatch')>=20,3000],['shiny1','Ça brille','1 chromatique',()=>Object.keys(S.shinies).length>=1,1500],['shiny10','Chasseur d\'étoiles','10 chromatiques',()=>Object.keys(S.shinies).length>=10,8000],
  ['peche','Pêcheur','10 prises à la pêche',()=>st('fish')>=10,800],['memo','Mémoire d\'éléphant','Finir 10 parties de Mémoire',()=>st('memo')>=10,800],['rythme','Dans le rythme','40 notes en une partie de Rythme',()=>st('rhythmBest')>=40,1500],
- ['kanto','Champion de Kanto','Les 8 badges de Kanto',()=>hasAll(KANTO),3000],['ligue','Maître de la Ligue','Battre le Conseil 4 et le Maître',()=>S.league.wins>=1,8000],['johto','Champion de Johto','Les 8 badges de Johto',()=>hasAll(JOH),8000],['tour10','Grimpeur','Étage 10 de la Tour',()=>S.tower.best>=10,2000],['tour30','Sommet','Étage 30 de la Tour',()=>S.tower.best>=30,8000],
+ ['kanto','Champion d\'Aubeval','Les 8 badges d\'Aubeval',()=>hasAll(KANTO),3000],['ligue','Maître de la Ligue','Battre les 5 combattants de la Ligue d\'Aubeval',()=>S.league.wins>=1,8000],['johto','Champion de l\'Archipel','Les 8 badges de l\'Archipel des Embruns',()=>hasAll(JOH),8000],['tour10','Grimpeur','Étage 10 de la Tour',()=>S.tower.best>=10,2000],['tour30','Sommet','Étage 30 de la Tour',()=>S.tower.best>=30,8000],
  ['echange','Échangiste','Réussir 1 échange',()=>st('trade')>=1,1000],['rival','Rival','Battre l\'équipe d\'un ami',()=>st('fwin')>=1,1000],['riche','Économe','Gagner 10 000 ₽ au total',()=>st('money')>=10000,1000],['fidele','Fidèle','30 jours de présence',()=>(S.days||0)>=30,3000],
  ['legende','Légendaire','Capturer le légendaire de la semaine',()=>st('leg')>=1,5000],['carpe','Persévérance','Un Magicarpe niveau 50',()=>[S.pet,...S.pension].some(p=>p&&p.id===129&&p.level>=50),3000],['deco','Décorateur','5 meubles',()=>S.furn.length>=5,800],['pantheon','Légende vivante','Un Pokémon au Panthéon',()=>S.hof.length>=1,10000]];
 const DIPL=[151,251,386,493];
@@ -1017,7 +1058,7 @@ function renderSucces(){if(!SPR)return noSpr();const c=owned(),tot=SPR.imgs.leng
 /* Sac : objets, boutique, décor */
 function renderSac(){if(!SPR)return noSpr();const m=S.mission,d=m&&MISSIONS[m.i],it=Object.keys(ITEMS).filter(k=>(S.items[k]||0)>0),h=S.pet,mo=S.money||0,bt=(kind,k,price)=>`<button class="btn" type="button" data-buy="${kind}:${k}" ${mo<PX(price)?'disabled':''}>${PX(price).toLocaleString('fr-FR')} ₽</button>`;
   const sel=(id,cur,opts,lab)=>`<label class="small">${lab}<select id="${id}">${opts.map(([v,l])=>`<option value="${v}" ${cur===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
-  return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Sac</h2><span class="money">${mo.toLocaleString('fr-FR')} ₽</span></div><p class="small">${S.days||1} jour${(S.days||1)>1?'s':''} de présence. Un cadeau tous les 7 jours, et rien n'est perdu si tu en rates un.</p>
+  return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Sac</h2><span class="money">${mo.toLocaleString('fr-FR')} ₽</span></div><p class="small">${S.days||1} jour${(S.days||1)>1?'s':''} de présence. Un cadeau tous les 7 jours, rater un jour ne fait rien perdre.</p>
   ${d?`<div class="card"><div><b>Mission du jour</b><span class="small">${esc(d.t)} : ${m.done?'réussie':Math.min(m.c,d.n)+' / '+d.n}. Récompense : 150 ₽ et des objets.</span></div></div>`:''}
   <div><h3 class="sub" style="margin-top:0">Objets</h3>${it.length?`<div class="items">${it.map(k=>`<div class="item"><span class="itemhead">${BALL_URLS[k]?`<img alt="" src="${BALL_URLS[k]}">`:''}<b>${S.items[k]} × ${esc(ITEMS[k][0])}</b></span><span class="small">${esc(ITEMS[k][1])}</span>${k==='candy'&&h&&h.stage!=='egg'?`<button class="btn" type="button" data-x="candy">Donner</button>`:''}</div>`).join('')}</div>`:'<p class="small">Ton sac est vide.</p>'}</div>
   ${heldBox()}
@@ -1029,14 +1070,15 @@ function renderSac(){if(!SPR)return noSpr();const m=S.mission,d=m&&MISSIONS[m.i]
 
 /* Combats */
 function renderGym(){if(!SPR)return noSpr();const p=S.pet,ok=p&&p.stage!=='egg',team=ok?myTeam():[],nK=KANTO.find(i=>!S.badges.includes(i)),nJ=JOH.find(i=>!S.badges.includes(i)),kan=hasAll(KANTO),lg=S.league.wins>0,cands=S.pension.filter(q=>q.stage!=='egg');
-  const gym=(i)=>{const y=GYMS[i],w=S.badges.includes(i),op=w||i===(i<8?nK:nJ);return `<div class="card ${op?'':'locked'}"><span class="leader"><img alt="" src="${LEADERS[i]||''}"><span class="badge" style="background:${w?T[y.t][1]:'#d5d9e3'}"></span></span><div><b>${esc(y.n)}</b><span class="small">Badge ${esc(y.b)} · ${T[y.t][0]} · Niv. ${y.l}</span></div>${ok&&op?`<button class="btn" type="button" data-gym="${i}">${w?'Revanche':'Défier'}</button>`:''}</div>`};
-  return `<div class="stack"><div><h2>Combats</h2><p class="small">${ok?`${KANTO.filter(i=>S.badges.includes(i)).length} badges de Kanto, ${JOH.filter(i=>S.badges.includes(i)).length} de Johto. Chaque combat coûte de l'énergie à ${esc(petName(p))}.`:'Il te faut un compagnon pour combattre.'}</p></div>
+  const v=voyS(),goBtn=(k,lbl)=>{const r=RG[k];return voyOpen(r)?`<button class="btn" type="button" data-gymgo="${k}" aria-label="${lbl||'Voyager à '+esc(r.n)}">Y aller</button>`:`<span class="small">Niv. ${r.lv} requis</span>`};
+  const gym=(i)=>{const y=GYMS[i],w=S.badges.includes(i),op=w||i===(i<8?nK:nJ),here=v.at===y.at;return `<div class="card ${op?'':'locked'}"><span class="leader"><img alt="" src="${LEADERS[i]||''}"><span class="badge" style="background:${w?T[y.t][1]:'#d5d9e3'}"></span></span><div><b>${esc(y.n)}</b><span class="small">Badge ${esc(y.b)} · ${T[y.t][0]} · Niv. ${y.l} · ${esc(RG[y.at].n)}</span></div>${ok&&op?(here?`<button class="btn" type="button" data-gym="${i}">${w?'Revanche':'Défier'}</button>`:goBtn(y.at)):''}</div>`};
+  return `<div class="stack"><div><h2>Combats</h2><p class="small">${ok?`${KANTO.filter(i=>S.badges.includes(i)).length} badges d'Aubeval, ${JOH.filter(i=>S.badges.includes(i)).length} de l'Archipel des Embruns. Pour défier une arène, ${esc(petName(p))} doit être dans sa ville. Chaque combat coûte de l'énergie.`:'Il te faut un compagnon pour combattre.'}</p></div>
   ${ok?`<div><h3 class="sub" style="margin-top:0">Équipe (${team.length}/3)</h3><p class="small">Ton compagnon mène l'équipe. Ajoute jusqu'à 2 Pokémon de la pension : ils gagnent aussi de l'expérience.</p>
   ${cands.length?`<div class="row" style="margin-top:8px">${cands.map(q=>{const on=S.team.includes(q.uid);return `<button class="btn ${on?'primary':''}" type="button" data-team="${q.uid}" ${!on&&team.length>=6?'disabled':''}>${on?'✓ ':''}${esc(petName(q))} · Niv. ${q.level}</button>`}).join('')}</div>`:'<p class="small">Ta pension est vide : capture des Pokémon pour former une équipe.</p>'}</div>
   <div class="row"><button class="btn" type="button" data-x="train">Entraînement</button><span class="small">Un duel contre un Pokémon sauvage.</span></div>`:''}
-  <div><h3 class="sub" style="margin-top:0">Arènes de Kanto</h3><div class="stack" style="gap:6px">${KANTO.map(gym).join('')}</div></div>
-  <div><h3 class="sub" style="margin-top:0">Ligue Pokémon</h3><div class="card ${kan?'':'locked'}"><span class="badge" style="background:${lg?'#b8860b':'#d5d9e3'}"></span><div><b>Conseil 4 et Maître</b><span class="small">${kan?`Olga, Aldo, Agatha, Peter puis Régis, niveaux 53 à 65. Cinq combats d'affilée, l'équipe récupère un peu entre chacun.${lg?` Victoires : ${S.league.wins}.`:''}`:'Gagne les 8 badges de Kanto pour entrer.'}</span></div>${ok&&kan?'<button class="btn" type="button" data-x="league">Entrer</button>':''}</div></div>
-  <div><h3 class="sub" style="margin-top:0">Arènes de Johto</h3>${lg?`<div class="stack" style="gap:6px">${JOH.map(gym).join('')}</div>`:'<p class="small">Bats la Ligue pour ouvrir Johto. Les champions y sont niveau 66 à 87.</p>'}</div>
+  <div><h3 class="sub" style="margin-top:0">Arènes d'Aubeval</h3><div class="stack" style="gap:6px">${KANTO.map(gym).join('')}</div></div>
+  <div><h3 class="sub" style="margin-top:0">Ligue d'Aubeval</h3><div class="card ${kan?'':'locked'}"><span class="badge" style="background:${lg?'#b8860b':'#d5d9e3'}"></span><div><b>Ligue du Plateau Céleste</b><span class="small">${kan?`${LEAGUE.map(x=>x.n).join(', ').replace(/, ([^,]*)$/,' puis $1')}, niveaux 53 à 65. Cinq combats d'affilée, l'équipe récupère un peu entre chacun.${lg?` Victoires : ${S.league.wins}.`:''}`:'Gagne les 8 badges d\'Aubeval pour entrer.'}</span></div>${ok&&kan?(v.at==='plateau'?'<button class="btn" type="button" data-x="league">Entrer</button>':goBtn('plateau','Voyager au Plateau Céleste')):''}</div></div>
+  <div><h3 class="sub" style="margin-top:0">Arènes de l'Archipel des Embruns</h3>${lg?`<div class="stack" style="gap:6px">${JOH.map(gym).join('')}</div>`:'<p class="small">Bats la Ligue pour ouvrir l\'Archipel des Embruns, au large de Port-Écume. Les champions y sont niveau 66 à 87.</p>'}</div>
   <div><h3 class="sub" style="margin-top:0">Tour de combat</h3><div class="card"><div><b>Record : étage ${S.tower.best||0}</b><span class="small">Trois adversaires par étage, de plus en plus forts. Chaque étage rapporte des Poké Dollars. Tu t'arrêtes quand tu veux.</span></div>${ok?'<button class="btn" type="button" data-x="tower">Monter</button>':''}</div></div></div>`}
 
 /* Panthéon */
@@ -1130,6 +1172,7 @@ function renderWalk(now,p){const e2=now-G.t0,bg=buildBg(G.pl.bg),off=Math.floor(
 lcd.addEventListener('pointerdown',()=>{if(mode==='walk')walkTap()});
 addEventListener('keydown',e=>{if(mode==='walk'&&(e.key===' '||e.key==='Enter')){e.preventDefault();walkTap()}});
 /* Voyage : région d'Aubeval */
+const inkOn=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(c).trim());if(!m)return '#fff';const n=parseInt(m[1],16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},L=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);return (L+.05)/.05>1.05/(L+.05)?'#1b1d2a':'#fff'};
 const REGION=[
  {k:'bourg',n:'Bourg-des-Saules',kd:'Village',bg:'village',t:[1,12],lv:1,x:66,y:146,sp:16,d:'Ton village natal, au bord des saules. Le labo du professeur garde la porte ouverte.'},
  {k:'route',n:'Route des Coquelicots',kd:'Route',bg:'prairie',t:[1,12,7,3],lv:1,x:100,y:126,sp:19,d:'Un chemin de terre entre les champs rouges. Idéal pour une première balade.'},
@@ -1139,24 +1182,38 @@ const REGION=[
  {k:'dunes',n:'Dunes d\'Ocre',kd:'Désert',bg:'desert',t:[5,10,6],lv:14,x:28,y:94,sp:27,d:'Un désert de sable roux. Le soleil y tape fort, prévois de l\'eau.'},
  {k:'jardins',n:'Jardins de Floraison',kd:'Jardin',bg:'sakura',t:[12,14,3],lv:16,x:178,y:78,sp:43,d:'Des cerisiers en fleurs toute l\'année, gardés par une vieille dame.'},
  {k:'etang',n:'Étang des Lunes',kd:'Étang',bg:'nenuphar',t:[11,12,14],lv:18,x:196,y:112,sp:54,d:'Les nénuphars s\'ouvrent la nuit. Les reflets de lune attirent les Psy.'},
- {k:'quartz',n:'Galerie des Quartz',kd:'Grotte',bg:'cristal',t:[6,5,9],lv:20,x:98,y:72,sp:95,d:'Un tunnel tapissé de cristaux qui traverse la montagne.'},
+ {k:'quartz',n:'Galerie des Quartz',kd:'Grotte',bg:'cristal',t:[6,5,9],lv:10,x:98,y:72,sp:95,d:'Un tunnel tapissé de cristaux qui traverse la montagne.'},
  {k:'givre',n:'Givrelune',kd:'Village de montagne',bg:'chalet',t:[15,1,11],lv:24,x:52,y:52,sp:86,d:'Des chalets fumants au pied du mont. Le chocolat chaud y est célèbre.'},
  {k:'col',n:'Col du Vent',kd:'Col',bg:'roche',t:[6,3,2],lv:28,x:116,y:44,sp:84,d:'Un passage rocheux balayé par les rafales. Les oiseaux y planent sans effort.'},
  {k:'ile',n:'Île Cendrée',kd:'Île volcanique',bg:'volcan',t:[10,6,16],lv:32,x:214,y:156,sp:77,d:'Une île noire au large du port. Le volcan gronde encore.'},
  {k:'mont',n:'Mont Givrelune',kd:'Sommet',bg:'neige',t:[15,11],lv:36,x:72,y:24,sp:124,d:'Le plus haut sommet d\'Aubeval, blanc toute l\'année.'},
  {k:'tour',n:'Tour des Brumes',kd:'Tour',bg:'nuit',t:[8,14,17],lv:40,x:180,y:38,sp:92,d:'Une tour ancienne noyée dans la brume. Personne n\'en a vu le sommet.'},
  {k:'plateau',n:'Plateau Céleste',kd:'Plateau',bg:'ciel',t:[16,3,13],lv:50,x:132,y:14,sp:147,d:'Le toit de la région, au-dessus des nuages. Seuls les plus forts y montent.'}];
+REGION.push(
+ {k:'havre',reg:'arch',n:'Havre-des-Embruns',kd:'Village portuaire',bg:'port',t:[11,3,1],lv:1,x:44,y:140,sp:279,d:'Le port d\'arrivée de l\'Archipel. Les marins racontent des histoires de dragons au nord.'},
+ {k:'mouettes',reg:'arch',n:'Îlot des Mouettes',kd:'Îlot',bg:'ciel',t:[3,11],lv:55,x:26,y:72,sp:278,d:'Un rocher battu par le vent où nichent des milliers d\'oiseaux.'},
+ {k:'meduses',reg:'arch',n:'Récif aux Méduses',kd:'Récif',bg:'eau',t:[4,11],lv:58,x:100,y:150,sp:222,d:'Des coraux à fleur d\'eau. Attention aux piqûres.'},
+ {k:'phare',reg:'arch',n:'Phare de l\'Aube',kd:'Cap',bg:'roche',t:[13,6,3],lv:61,x:116,y:108,sp:179,d:'Le phare guide les bateaux depuis cent ans. Sa lampe attire les Électrik.'},
+ {k:'lanternes',reg:'arch',n:'Bois-Lanterne',kd:'Forêt',bg:'halloween',t:[8,7,4],lv:64,x:150,y:80,sp:353,d:'Une forêt où des lueurs flottent entre les arbres, même en plein jour.'},
+ {k:'temple',reg:'arch',n:'Temple des Vagues',kd:'Temple',bg:'cristal',t:[14,11],lv:68,x:204,y:116,sp:203,d:'Un temple de cristal où l\'on entend la mer même au cœur des murs.'},
+ {k:'forge',reg:'arch',n:'Forge d\'Obsidienne',kd:'Île volcanique',bg:'volcan',t:[9,10,6],lv:72,x:198,y:46,sp:374,d:'Des forgerons y travaillent le métal à la chaleur du volcan.'},
+ {k:'sombre',reg:'arch',n:'Pic d\'Ombre',kd:'Sommet',bg:'nuit',t:[17,8],lv:74,x:122,y:36,sp:215,d:'Un pic noir où le soleil ne se lève presque jamais.'},
+ {k:'cime',reg:'arch',n:'Cime des Dragons',kd:'Île glacée',bg:'neige',t:[16,15],lv:80,x:56,y:22,sp:371,d:'Le bout du monde connu. Les dragons y dorment dans la glace.'});
+REGION.forEach(r=>{r.reg=r.reg||'aub'});
 const RG={};REGION.forEach(r=>RG[r.k]=r);
-const ROADS=[['bourg','route'],['route','bois'],['route','lavande'],['bois','dunes'],['bois','quartz'],['lavande','port'],['lavande','jardins'],['lavande','quartz'],['jardins','etang'],['etang','port'],['jardins','tour'],['quartz','givre'],['quartz','col'],['givre','mont'],['col','tour'],['col','plateau'],['mont','plateau'],['port','ile']];
+const REGN={aub:'Région d\'Aubeval',arch:'Archipel des Embruns'};
+const ROADS=[['bourg','route'],['route','bois'],['route','lavande'],['bois','dunes'],['bois','quartz'],['lavande','port'],['lavande','jardins'],['lavande','quartz'],['jardins','etang'],['etang','port'],['jardins','tour'],['quartz','givre'],['quartz','col'],['givre','mont'],['col','tour'],['col','plateau'],['mont','plateau'],['port','ile'],['port','havre'],['havre','mouettes'],['havre','meduses'],['meduses','phare'],['phare','lanternes'],['lanternes','sombre'],['lanternes','temple'],['temple','forge'],['sombre','forge'],['sombre','cime'],['mouettes','cime']];
+const SEAR=new Set(['port|ile','port|havre','havre|mouettes','havre|meduses','meduses|phare','lanternes|temple','temple|forge','sombre|cime','mouettes|cime','sombre|forge']);
+const voySea=(a,b)=>SEAR.has(a+'|'+b)||SEAR.has(b+'|'+a);
 const VOY_MAX=3;
 function voyS(){if(!S.voy)S.voy={at:'bourg',seen:{bourg:1},day:'',n:0};if(S.voy.day!==today()){S.voy.day=today();S.voy.n=0}return S.voy}
 function voyLv(){let m=S.pet&&S.pet.stage!=='egg'?S.pet.level:1;(S.pension||[]).forEach(p=>{if(p.stage!=='egg'&&p.level>m)m=p.level});return m}
-function voyOpen(r){return voyLv()>=r.lv}
+function voyOpen(r){return (r.reg!=='arch'||!!(S.league&&S.league.wins>0))&&voyLv()>=r.lv}
 function voyPath(a,b){if(a===b)return[a];const prev={[a]:null},q=[a];while(q.length){const c=q.shift();for(const [u,v] of ROADS){const o=u===c?v:v===c?u:null;if(!o||o in prev||!voyOpen(RG[o]))continue;prev[o]=c;if(o===b){const p=[b];let x=c;while(x){p.unshift(x);x=prev[x]}return p}q.push(o)}}return null}
 
 /* Carte en pixels, 240×176 */
-let mapBase=null;
-function mapTerrain(){if(mapBase)return mapBase;const W=240,H=176,c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');
+let mapBase=null;const mapArch={c:null};
+function mapTerrain(reg){if(reg==='arch')return archTerrain();if(mapBase)return mapBase;const W=240,H=176,c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');
  const h=(x,y)=>{const s=Math.sin(x*12.9898+y*78.233)*43758.5453;return s-Math.floor(s)};
  const nz=(x,y)=>{const a=Math.floor(x/8),b=Math.floor(y/8),fx=x/8-a,fy=y/8-b,l=(p,r,t)=>p+(r-p)*t;return l(l(h(a,b),h(a+1,b),fx),l(h(a,b+1),h(a+1,b+1),fx),fy)};
  const B=[[4,4,8,8],[8,4,2,2],[4,12,0,10]];
@@ -1191,42 +1248,73 @@ function mapTerrain(){if(mapBase)return mapBase;const W=240,H=176,c=document.cre
  /* tour */
  q.fillStyle='#4a4458';q.fillRect(178,28,5,12);q.fillStyle='#6a5aa8';q.fillRect(177,26,7,3);
  mapBase=c;return c}
-function drawMap(cv,sel){const q=cv.getContext('2d'),v=voyS();q.imageSmoothingEnabled=false;q.drawImage(mapTerrain(),0,0);
+function archTerrain(){if(mapArch.c)return mapArch.c;const W=240,H=176,c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');
+ const h=(x,y)=>{const s=Math.sin(x*12.9898+y*78.233)*43758.5453;return s-Math.floor(s)},nz=(x,y)=>{const a=Math.floor(x/8),b=Math.floor(y/8),fx=x/8-a,fy=y/8-b,l=(p,r,t)=>p+(r-p)*t;return l(l(h(a,b),h(a+1,b),fx),l(h(a,b+1),h(a+1,b+1),fx),fy)},B=[[4,4,8,8],[8,4,2,2],[4,12,0,10]];
+ const ISL=[[44,138,30,20,'grass'],[24,72,11,10,'cliff'],[134,94,34,24,'grass'],[204,116,20,15,'crystal'],[198,46,20,16,'ash'],[122,36,20,14,'dark'],[56,22,22,12,'snow']];
+ const P={sea:['#2f6fb5','#3a82c8'],grass:['#6cbf5a','#5aae4c'],forest:['#3d4a6e','#4b5a84'],cliff:['#c9b89a','#b5a383'],crystal:['#bfe6ef','#9fd3e2'],ash:['#4a4350','#3a3440'],dark:['#55506a','#45405a'],snow:['#f4f7fb','#dfe7f1'],reef:['#4fa7d6','#e98aa6']};
+ const isl=(x,y)=>{let best=null,bv=0;for(const [cx,cy,rx,ry,z] of ISL){const v=1-(((x-cx)/rx)**2+((y-cy)/ry)**2)+(nz(x+cx,y)-.5)*.6;if(v>bv){bv=v;best=z}}return best};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let z=isl(x,y)||'sea';if(z==='grass'&&Math.hypot(x-150,y-80)<15+nz(x,y)*6)z='forest';if(z==='sea'&&Math.hypot((x-100)/16,(y-150)/8)<1)z='reef';const th=(B[y%3][x%3]||0)/10,k=(nz(x*2,y*2)>.5+th*.4)?1:0;q.fillStyle=P[z][z==='reef'?((x*7+y*3)%5===0?1:0):k];q.fillRect(x,y,1,1);
+  if(z==='sea'&&ISL.some(([cx,cy,rx,ry])=>((x-cx)/(rx+5))**2+((y-cy)/(ry+5))**2<1)&&(x+y)%3===0){q.fillStyle='#bfe1f5';q.fillRect(x,y,1,1)}}
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const z=isl(x,y);if(z&&(!isl(x+1,y)||!isl(x-1,y)||!isl(x,y+1)||!isl(x,y-1))){q.fillStyle=z==='snow'?'#e6edf5':z==='ash'||z==='dark'?'#2c2630':'#f0dd9a';q.fillRect(x,y,1,1)}}
+ const tree=(x,y)=>{q.fillStyle='#262f4c';q.fillRect(x-1,y-2,3,3);q.fillRect(x-2,y-1,5,2);q.fillStyle='#ffd27a';if((x+y)%4===0)q.fillRect(x,y-1,1,1)};
+ for(let i=0;i<40;i++){const x=134+Math.floor(h(i,7)*34),y=66+Math.floor(h(i,8)*28);if(Math.hypot(x-150,y-80)<16)tree(x,y)}
+ for(let j=0;j<9;j++){q.fillStyle='#2c2630';q.fillRect(198-j,38+j,j*2+1,1)}q.fillStyle='#ef6a3a';q.fillRect(197,38,3,2);
+ for(let j=0;j<8;j++){q.fillStyle='#2a2638';q.fillRect(122-j,26+j,j*2+1,1)}
+ [[50,14,6],[64,18,7]].forEach(([x,y,s])=>{for(let j=0;j<s;j++){q.fillStyle='#9fb3c8';q.fillRect(x-j,y+j,j*2+1,1);q.fillStyle='#fff';if(j<s/2)q.fillRect(x-j,y+j,j*2+1,1)}});
+ q.fillStyle='#f7f3e3';q.fillRect(115,97,3,7);q.fillStyle='#e0483c';q.fillRect(115,99,3,1);q.fillRect(115,102,3,1);q.fillStyle='#ffd23f';q.fillRect(114,95,5,2);
+ for(let i=0;i<6;i++){q.fillStyle='#e8f4ff';const x=20+Math.floor(h(i,9)*200),y=60+Math.floor(h(i,10)*100);if(!isl(x,y))q.fillRect(x,y,3,1)}
+ mapArch.c=c;return c}
+function drawMap(cv,sel,reg){reg=reg||'aub';const q=cv.getContext('2d'),v=voyS();q.imageSmoothingEnabled=false;q.drawImage(mapTerrain(reg),0,0);
  const path=sel&&sel!==v.at?voyPath(v.at,sel):null,on=(a,b)=>path&&path.some((k,i)=>i&&((path[i-1]===a&&k===b)||(path[i-1]===b&&k===a)));
- ROADS.forEach(([a,b])=>{const A=RG[a],Bb=RG[b],op=voyOpen(A)&&voyOpen(Bb),hl=on(a,b),n=Math.ceil(Math.hypot(Bb.x-A.x,Bb.y-A.y)/3),sea=a==='port'&&b==='ile';
+ ROADS.forEach(([a,b])=>{const A=RG[a],Bb=RG[b];if(A.reg!==reg||Bb.reg!==reg)return;const op=voyOpen(A)&&voyOpen(Bb),hl=on(a,b),n=Math.ceil(Math.hypot(Bb.x-A.x,Bb.y-A.y)/3),sea=voySea(a,b);
   for(let i=1;i<n;i++){if(!hl&&i%2)continue;const x=Math.round(A.x+(Bb.x-A.x)*i/n),y=Math.round(A.y+(Bb.y-A.y)*i/n);q.fillStyle=hl?'#ffd23f':sea?'#e8f4ff':op?'#f2e2b5':'#7f7a70';q.fillRect(x-(hl?1:0),y-(hl?1:0),hl?2:1,hl?2:1)}});
- REGION.forEach(r=>{const op=voyOpen(r),seen=v.seen[r.k],x=r.x,y=r.y,town=/Ville|Village/.test(r.kd);
+ if(reg==='aub'&&voyOpen(RG.havre)){q.fillStyle='#e8f4ff';for(let i=1;i<6;i++)q.fillRect(RG.port.x+i*3,RG.port.y+4+i*2,1,1);q.fillStyle='#14162a';q.fillRect(168,159,9,3);q.fillStyle='#f7f3e3';q.fillRect(171,154,2,5)}
+ REGION.forEach(r=>{if(r.reg!==reg)return;const op=voyOpen(r),seen=v.seen[r.k],x=r.x,y=r.y,town=/Ville|Village/.test(r.kd);
   q.fillStyle='#14162a';q.fillRect(x-4,y-4,9,9);
   if(!op){q.fillStyle='#6b6f80';q.fillRect(x-3,y-3,7,7);q.fillStyle='#14162a';q.fillRect(x-1,y-2,3,1);q.fillRect(x-2,y-1,1,2);q.fillRect(x+2,y-1,1,2);q.fillRect(x-2,y+1,5,3);return}
   if(town){q.fillStyle='#f7f3e3';q.fillRect(x-3,y-1,7,5);q.fillStyle=seen?'#e0483c':'#b8b2a0';q.fillRect(x-3,y-3,7,2);q.fillRect(x-2,y-4,5,1);q.fillStyle='#14162a';q.fillRect(x,y+1,1,3)}
   else{q.fillStyle=T[r.t[0]][1];q.fillRect(x-3,y-3,7,7);q.fillStyle=seen?'#fff':'#14162a';q.fillRect(x-1,y-1,3,3)}
   if(r.k===sel&&tt%20<14){q.strokeStyle='#ffd23f';q.lineWidth=1;q.strokeRect(x-6.5,y-6.5,14,14)}});
  const me=RG[v.at],sp=S.pet&&S.pet.stage!=='egg'?sprite(S.pet.id,S.pet.shiny):null;
- if(sp){const s=Math.min(1,18/sp.h),w=sp.w*s,hh=sp.h*s,bob=tt%16<8?1:0;q.fillStyle='rgba(20,22,42,.35)';q.fillRect(me.x-5,me.y-6,11,2);q.drawImage(sp.c,Math.round(me.x-w/2),Math.round(me.y-6-hh-bob),w,hh)}}
+ if(sp&&me.reg===reg){const s=Math.min(1,18/sp.h),w=sp.w*s,hh=sp.h*s,bob=tt%16<8?1:0;q.fillStyle='rgba(20,22,42,.35)';q.fillRect(me.x-5,me.y-6,11,2);q.drawImage(sp.c,Math.round(me.x-w/2),Math.round(me.y-6-hh-bob),w,hh)}}
 
 function voyInfo(k){const r=RG[k],v=voyS(),op=voyOpen(r),here=k===v.at,path=op&&!here?voyPath(v.at,k):null,left=VOY_MAX-v.n;
  const types=r.t.map(t=>`<span class="vt" style="--tc:${T[t][1]}">${T[t][0]}</span>`).join('');
- let act='';if(!op)act=`<p class="small">Accessible quand un de tes Pokémon atteint le niveau ${r.lv}.</p>`;
- else if(here)act=`<p class="small">${esc(petName(S.pet))} est ici. Choisis une autre destination.</p><button class="btn" type="button" data-vgo="${k}" ${left>0?'':'disabled'}>Explorer sur place</button>`;
+ const gi=GYMS.findIndex(y=>y.at===k),gy=gi>=0?GYMS[gi]:null,gymL=gy?`<p class="small"><b>Arène :</b> ${esc(gy.n)}, ${T[gy.t][0]}, niv. ${gy.l} · ${S.badges.includes(gi)?'badge '+esc(gy.b)+' obtenu':'badge '+esc(gy.b)+' à gagner'}</p>`:'';
+ let act='';if(!op)act=r.reg==='arch'&&!(S.league&&S.league.wins>0)?`<p class="small">L'Archipel s'ouvre quand tu as battu la Ligue d'Aubeval.</p>`:`<p class="small">Accessible quand un de tes Pokémon atteint le niveau ${r.lv}.</p>`;
+ else if(here)act=`<p class="small">${esc(petName(S.pet))} est ici.</p><div class="bandBtns">${gy||k==='plateau'?`<button class="btn primary" type="button" data-vgym="${gy?gi:'league'}">${gy?'Aller à l\'arène':'Aller à la Ligue'}</button>`:''}<button class="btn" type="button" data-vgo="${k}" ${left>0?'':'disabled'}>Explorer sur place</button></div>`;
  else if(!path)act=`<p class="small">Aucune route ouverte jusqu'ici pour l'instant.</p>`;
  else act=`<p class="small">${path.length-1} étape${path.length>2?'s':''}${path.length>2?' en passant par '+path.slice(1,-1).map(x=>RG[x].n).join(', '):''}.</p><button class="btn primary" type="button" data-vgo="${k}" ${left>0?'':'disabled'}>Partir pour ${esc(r.n)}</button>`;
- return `<div class="vhead"><div><b>${esc(r.n)}</b><span class="small"> · ${r.kd}${v.seen[k]?'':' · jamais visité'}</span></div><span class="small cnt">Niv. ${r.lv}</span></div><p class="vdesc">${esc(r.d)}</p><div class="vtypes">${types}</div>${act}`}
-function openVoyage(){if(!guard())return;closeMenu();const v=voyS();let sel=null;
- const nx=REGION.filter(r=>voyOpen(r)&&r.k!==v.at);sel=(nx.find(r=>!v.seen[r.k])||nx[0]||RG[v.at]).k;
- let o=$('voyBox');if(o)o.remove();o=document.createElement('div');o.id='voyBox';o.className='news-overlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Carte de la région');
- const nSeen=REGION.filter(r=>v.seen[r.k]).length;
- o.innerHTML=`<div class="news-card voy-card"><div class="vhead"><h2>Région d'Aubeval</h2><span class="small cnt">${v.n}/${VOY_MAX} voyages aujourd'hui · ${nSeen}/${REGION.length} lieux</span></div>
-  <div class="voy-body"><canvas id="voyMap" width="240" height="176" aria-label="Carte d'Aubeval"></canvas>
+ return `<div class="vhead"><div><b>${esc(r.n)}</b><span class="small"> · ${r.kd}${v.seen[k]?'':' · jamais visité'}</span></div><span class="small cnt">Niv. ${r.lv}</span></div><p class="vdesc">${esc(r.d)}</p><div class="vtypes">${types}</div>${gymL}${act}`}
+function voyExpeHtml(){const p=S.pet;if(!p)return'';if(p.away)return `<b>Expédition en cours</b><p class="small">${esc(petName(p))} ${p.away.done?'est de retour. Touche l\'écran pour l\'accueillir.':'revient dans '+fmtGap(p.away.until-Date.now())+'.'}</p>`;
+ const P=PACE[S.opt.pace],lb=h=>{const m=Math.round(h*60/P);return m<60?m+' min':(m/60)+' h'};
+ return `<b>Ou l'envoyer seul en expédition</b><p class="small">${esc(petName(p))} part sans toi et rapporte des objets, parfois un œuf sur la plus longue. Tu ne peux pas jouer avec lui pendant ce temps, et les voyages attendent son retour.</p><div class="bandBtns">${[1,3,8].map(h=>`<button class="btn" type="button" data-vexpe="${h}">${lb(h)}</button>`).join('')}</div>`}
+let VOYSEL=null,VOYREG=null;
+function openVoyage(pre){closeMenu();if(typeof pre==='string'&&RG[pre]){VOYSEL=pre;VOYREG=RG[pre].reg}tab='voyage';renderPane();try{window.scrollTo({top:0})}catch(e){}}
+function renderVoyage(){if(!S.pet||S.pet.stage==='egg')return `<div class="stack"><h2>Voyage</h2><p class="small">Fais d'abord éclore ton œuf : ton compagnon pourra ensuite partir explorer la région.</p></div>`;
+ const archOk=voyOpen(RG.havre);
+ return `<div class="stack voy-pane"><div class="vhead"><h2 id="voyTitle"></h2><span class="small cnt" id="voyCnt"></span></div>
+  <div class="voy-tabs" role="tablist">${Object.keys(REGN).map(k=>`<button type="button" role="tab" class="vtab" data-vreg="${k}" ${k==='arch'&&!archOk?'aria-disabled="true"':''}>${REGN[k]}${k==='arch'&&!archOk?' · après la Ligue':''}</button>`).join('')}</div>
+  <div class="voy-body"><canvas id="voyMap" width="240" height="176"></canvas>
   <div id="voyInfo" class="voy-info"></div></div>
-  <div class="voy-list">${REGION.map(r=>`<button type="button" class="vchip${voyOpen(r)?'':' lock'}" data-vk="${r.k}">${esc(r.n)}</button>`).join('')}</div>
-  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="voyClose">Fermer</button></div></div>`;
- document.body.appendChild(o);const cv=$('voyMap');let raf=0;
- const show=k=>{sel=k;$('voyInfo').innerHTML=voyInfo(k);o.querySelectorAll('.vchip').forEach(b=>b.classList.toggle('on',b.dataset.vk===k))};
- const loop=()=>{if(!document.body.contains(o))return;drawMap(cv,sel);raf=requestAnimationFrame(loop)};
- const close=()=>{cancelAnimationFrame(raf);o.remove()};show(sel);loop();
- cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*240/b.width,y=(e.clientY-b.top)*176/b.height;let best=null,d=14;REGION.forEach(r=>{const dd=Math.hypot(r.x-x,r.y-y);if(dd<d){d=dd;best=r.k}});if(best){beep(SND.tap);show(best)}});
- o.addEventListener('click',e=>{if(e.target===o||e.target.id==='voyClose')return close();const c=e.target.closest('[data-vk]');if(c){beep(SND.tap);return show(c.dataset.vk)}const g2=e.target.closest('[data-vgo]');if(g2){close();startVoyage(g2.dataset.vgo)}});
- o.addEventListener('keydown',e=>{if(e.key==='Escape')close()});$('voyClose').focus({preventScroll:true})}
+  <div id="voyList"></div>
+  <div class="voy-expe">${voyExpeHtml()}</div></div>`}
+function voyMount(){const cv=$('voyMap');if(!cv)return;const o=$('pane'),v=voyS();
+ const nx=REGION.filter(r=>voyOpen(r)&&r.k!==v.at&&r.reg===RG[v.at].reg);let sel=(VOYSEL&&RG[VOYSEL]?RG[VOYSEL]:(nx.find(r=>!v.seen[r.k])||nx[0]||RG[v.at])).k,reg=VOYREG||RG[sel].reg;
+ const archOk=voyOpen(RG.havre);
+ const show=k=>{sel=k;VOYSEL=k;$('voyInfo').innerHTML=voyInfo(k);o.querySelectorAll('.vchip').forEach(b=>b.classList.toggle('on',b.dataset.vk===k))};
+ const view=r=>{reg=r;VOYREG=r;const L=REGION.filter(x=>x.reg===r),lk=L.filter(x=>!voyOpen(x));$('voyTitle').textContent=REGN[r];cv.setAttribute('aria-label','Carte : '+REGN[r]);
+  $('voyCnt').textContent=`${v.n}/${VOY_MAX} voyages aujourd'hui · ${L.filter(x=>v.seen[x.k]).length}/${L.length} lieux`;
+  o.querySelectorAll('.vtab').forEach(b=>b.setAttribute('aria-selected',b.dataset.vreg===r?'true':'false'));
+  $('voyList').innerHTML=`<div class="voy-list">${L.filter(voyOpen).map(x=>`<button type="button" class="vchip" data-vk="${x.k}">${esc(x.n)}</button>`).join('')}</div>${lk.length?`<p class="small voy-lock">${r==='arch'&&!archOk?'L\'Archipel des Embruns s\'ouvre quand tu as battu la Ligue d\'Aubeval. On y va en bateau depuis Port-Écume.':`${lk.length} lieu${lk.length>1?'x':''} à débloquer, du niveau ${lk[0].lv} au niveau ${lk[lk.length-1].lv}. Touche un cadenas sur la carte pour voir ce qui t'attend.`}</p>`:''}`;
+  if(RG[sel].reg!==r){const c=L.find(x=>x.k===v.at)||L.find(voyOpen)||L[0];sel=c.k}show(sel)};
+ const loop=()=>{if(!document.body.contains(cv))return;drawMap(cv,sel,reg);requestAnimationFrame(loop)};
+ view(reg);loop();
+ cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*240/b.width,y=(e.clientY-b.top)*176/b.height;let best=null,d=Math.max(14,22*240/b.width);REGION.forEach(r=>{if(r.reg!==reg)return;const dd=Math.hypot(r.x-x,r.y-y);if(dd<d){d=dd;best=r.k}});if(best){beep(SND.tap);show(best)}});
+ cv.parentElement.parentElement.addEventListener('click',e=>{const t=e.target.closest('[data-vreg]');if(t){beep(SND.tap);return view(t.dataset.vreg)}const c=e.target.closest('[data-vk]');if(c){beep(SND.tap);return show(c.dataset.vk)}
+  const vg=e.target.closest('[data-vgym]');if(vg){tab='gym';renderPane();setTimeout(()=>{const b=vg.dataset.vgym==='league'?$('pane').querySelector('[data-x="league"]'):$('pane').querySelector(`[data-gym="${vg.dataset.vgym}"]`);if(b){b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}},60);return}
+  const toFiche=()=>{tab='fiche';renderPane();try{window.scrollTo({top:0})}catch(e){}};
+  const g2=e.target.closest('[data-vgo]');if(g2){const k=g2.dataset.vgo;VOYSEL=null;startVoyage(k);if(mode==='travel')toFiche();return}const x=e.target.closest('[data-vexpe]');if(x){compExpe(+x.dataset.vexpe);toFiche()}})}
 function startVoyage(k){const p=S.pet,v=voyS(),r=RG[k];if(!guard())return;
  if(v.n>=VOY_MAX){flash(`Plus de voyage aujourd'hui (${VOY_MAX} par jour). Reviens demain.`);return}
  if(p.energy<20){flash(`${petName(p)} est trop fatigué pour voyager.`);return}
@@ -1237,7 +1325,7 @@ function vBanner(a,b,alpha){g.globalAlpha=alpha;g.fillStyle='#14162a';g.fillRect
 function renderTravel(now,p){const T0=now-G.t0,sp=sprite(p.id,p.shiny),walk=Math.abs(Math.sin(T0*.014))*3;
  if(T0<G.tDep){g.drawImage(buildBg(G.from.bg),0,0);const x=70+T0/G.tDep*90;if(sp)drawFit(sp,x,110-walk,40,true);vBanner('Départ',G.from.n,Math.min(1,(G.tDep-T0)/400));bars(p);return}
  const u=T0-G.tDep;
- if(u<G.tRoad){const legs=G.path.length-1,seg=Math.min(legs-1,Math.floor(u/G.tRoad*legs)),a=RG[G.path[seg]],b=RG[G.path[seg+1]],bgk=(a.k==='ile'||b.k==='ile')?'eau':/Ville|Village/.test(b.kd)?'prairie':b.bg,bg=buildBg(bgk),off=Math.floor(u*.09)%160;
+ if(u<G.tRoad){const legs=G.path.length-1,seg=Math.min(legs-1,Math.floor(u/G.tRoad*legs)),a=RG[G.path[seg]],b=RG[G.path[seg+1]],bgk=voySea(a.k,b.k)?'eau':/Ville|Village/.test(b.kd)?'prairie':b.bg,bg=buildBg(bgk),off=Math.floor(u*.09)%160;
   g.drawImage(bg,-off,0);g.drawImage(bg,160-off,0);
   const sub=(u/G.tRoad*legs)%1;if(sub<.12&&seg>0){g.fillStyle=`rgba(255,255,255,${.6-sub*5})`;g.fillRect(0,0,160,144)}
   g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<3;i++)g.fillRect(52-i*6-((tt*2+i*3)%6),112+i*2,3,1);
@@ -1247,13 +1335,13 @@ function renderTravel(now,p){const T0=now-G.t0,sp=sprite(p.id,p.shiny),walk=Math
  const w=u-G.tRoad;g.drawImage(buildBg(G.to.bg),0,0);if(sp)drawFit(sp,60,110-(w<500?walk:0),40,true);vBanner(G.to.n,G.first?'Nouveau lieu':G.to.kd,Math.min(1,w/300));bars(p);
  if(w>G.tArr){const v=voyS(),to=G.to;v.at=to.k;if(!v.seen[to.k]){v.seen[to.k]=1;log(fill(`{n} découvre ${to.n}.`,p))}touch();
   startWalk({k:to.k,n:to.n,bg:to.bg,t:to.t,voy:1,sp:to.sp})}}
-ACH.push(['voyageur','Voyageur','Découvrir 5 lieux d\'Aubeval',()=>S.voy&&Object.keys(S.voy.seen).length>=5,1500],['aubeval','Tour d\'Aubeval','Découvrir les 15 lieux d\'Aubeval',()=>S.voy&&Object.keys(S.voy.seen).length>=REGION.length,6000]);
+ACH.push(['voyageur','Voyageur','Découvrir 5 lieux d\'Aubeval',()=>S.voy&&Object.keys(S.voy.seen).length>=5,1500],['aubeval','Tour d\'Aubeval','Découvrir les 15 lieux d\'Aubeval',()=>S.voy&&REGION.filter(r=>r.reg==='aub').every(r=>S.voy.seen[r.k]),6000],['archipel','Tour de l\'Archipel','Découvrir les 9 lieux de l\'Archipel des Embruns',()=>S.voy&&REGION.filter(r=>r.reg==='arch').every(r=>S.voy.seen[r.k]),8000]);
 ACH.push(['balade','Promeneur','20 voyages',()=>st('walk')>=20,1500],['fetard','Fêtard','Fêter l\'anniversaire de ton compagnon',()=>Object.keys(S.gifts).some(k=>k.startsWith('anniv')),1000]);
 
 /* Icônes des onglets */
 Object.assign(ICON,{bag:'..####..|.#....#.|########|#.####.#|#..##..#|#......#|#......#|########',book:'.######.|#.#....#|#.#.##.#|#.#....#|#.#.##.#|#.#....#|#.#....#|.######.',house:'...##...|..####..|.######.|########|.#....#.|.#.##.#.|.#.##.#.|.######.',pals:'.##..##.|########|####.###|.##..##.|........|.##..##.|####.###|####.###',trophy:'########|#.####.#|.######.|..####..|...##...|...##...|..####..|.######.',scroll:'.######.|#......#|.#.###.#|.#.....#|.#.###.#|.#.....#|#......#|.######.',gear:'...##...|.#.##.#.|..####..|###..###|###..###|..####..|.#.##.#.|...##...',sword:'......##|.....###|....###.|#..###..|.####...|..##....|.####...|##..#...'});
-const TABC={fiche:'#e04a6f',sac:'#d9731f',gym:'#d33f2f',dex:'#3a78d4',pension:'#2e9466',amis:'#8352d0',succes:'#b8860b',journal:'#22959a',options:'#5b6276'};
-const TABI={fiche:'heart',sac:'bag',gym:'sword',dex:'book',pension:'house',amis:'pals',succes:'trophy',journal:'scroll',options:'gear'};
+const TABC={fiche:'#e04a6f',voyage:'#2f7fb5',sac:'#d9731f',gym:'#d33f2f',dex:'#3a78d4',pension:'#2e9466',amis:'#8352d0',succes:'#b8860b',journal:'#22959a',options:'#5b6276'};
+const TABI={fiche:'heart',voyage:'scroll',sac:'bag',gym:'sword',dex:'book',pension:'house',amis:'pals',succes:'trophy',journal:'scroll',options:'gear'};
 document.querySelectorAll('.tab').forEach(b=>{const c=document.createElement('canvas');c.width=c.height=8;c.className='tabic';b.prepend(c)});
 function paintTabs(){document.querySelectorAll('.tab').forEach(b=>{const c=b.querySelector('canvas'),q=c.getContext('2d'),on=b.getAttribute('aria-selected')==='true',col=TABC[b.dataset.tab];b.style.setProperty('--tc',col);q.clearRect(0,0,8,8);icon(q,TABI[b.dataset.tab],0,0,on?'#ffffff':col);if(on){document.querySelector('.book').style.setProperty('--tab',col);const t=b.parentElement;if(t.scrollWidth>t.clientWidth){const l=b.offsetLeft-t.offsetLeft;if(l<t.scrollLeft||l+b.offsetWidth>t.scrollLeft+t.clientWidth)t.scrollLeft=l-12}}})}
 {const _rp=renderPane;renderPane=function(){_rp();paintTabs()}}
@@ -1717,6 +1805,7 @@ function penDecorate(){const n=training().length,max=trainSlots(),nx=trainNext()
 /* Expédition du compagnon, depuis l'onglet Fiche */
 function compExpe(h){const p=S.pet;closeMenu();if(!p||p.away)return;if(awayN()>=EXPE_MAX){flash(`${EXPE_MAX} Pokémon sont déjà en expédition.`);return}if(p.energy<30){flash(`${petName(p)} est trop fatigué pour partir.`);return}
   p.away={h,until:Date.now()+h*36e5/PACE[S.opt.pace]};p.energy=clamp(p.energy-20);mission('expe');log(fill(`{n} part en expédition pour ${h} h.`,p));beep(SND.ok);touch();paint();if(tab==='fiche')renderPane()}
+$('pane').addEventListener('click',e=>{if(e.target.closest('[data-voyopen]'))openVoyage()});
 $('pane').addEventListener('click',e=>{if(!e.target.closest('[data-compexpe]')||!S.pet)return;const P=PACE[S.opt.pace],lb=h=>{const m=Math.round(h*60/P);return m<60?m+' min':(m/60)+' h'};openMenu(`Combien de temps pour ${petName(S.pet)} ?`,[1,3,8].map(h=>({l:lb(h),f:()=>compExpe(h)})))},true);
 /* Expédition lancée depuis la carte du Pokémon dans la Pension */
 $('pane').addEventListener('click',e=>{const b=e.target.closest('[data-expe]');if(!b)return;const q=S.pension.find(x=>x.uid===b.dataset.expe);const row=b.parentElement;
@@ -1801,7 +1890,7 @@ renderDex=function(){if(!SPR)return noSpr();const v=Object.values(S.dex),r=v.fil
   const cnt=(a,b)=>{let n=0;for(let i=a;i<=b;i++)if(S.dex[i]>=2)n++;return n};
   const chips=`<div class="row wrap dexf"><button class="btn ${DEXF<0?'primary':''}" type="button" data-dexf="-1">Tous</button>${regs.map((x,i)=>`<button class="btn ${DEXF===i?'primary':''}" type="button" data-dexf="${i}">${x[0]} <span class="small">${cnt(x[1],Math.min(tot,x[2]))}/${Math.min(tot,x[2])-x[1]+1}</span></button>`).join('')}</div>`;
   let cells='';for(let id=from;id<=to;id++){const st=S.dex[id];cells+=`<div class="cell ${st?'':'un'} ${st>=2?'raised':''} ${DEXSEL===id?'sel':''}" ${st?`data-dexid="${id}" role="button" tabindex="0"`:''}><img loading="lazy" alt="" src="${url(id,!!S.shinies[id])}">${st?(S.shinies[id]?'★ ':'')+esc(nameOf(id)):'n° '+id}</div>`}
-  return `<div class="stack"><div><h2>${r} obtenus sur ${tot}</h2><p class="small">${s} autres seulement vus. ${sh} chromatique${sh>1?'s':''}. Touche un Pokémon rencontré pour voir sa fiche et où le trouver dans les jeux.</p></div>
+  return `<div class="stack"><div><h2>${r} obtenu${r>1?'s':''} sur ${tot}</h2><p class="small">${s} autre${s>1?'s':''} seulement vu${s>1?'s':''}. ${sh} chromatique${sh>1?'s':''}. Touche un Pokémon rencontré pour voir sa fiche et où le trouver dans les jeux.</p></div>
   ${chips}${DEXSEL&&S.dex[DEXSEL]?dexDetail(DEXSEL):''}<div class="grid">${cells}</div></div>`};
 $('pane').addEventListener('click',e=>{const f=e.target.closest('[data-dexf]'),c=e.target.closest('[data-dexid]'),x=e.target.closest('[data-dexclose]');
   if(f){DEXF=+f.dataset.dexf;DEXSEL=0;renderPane();return}
@@ -1823,7 +1912,10 @@ function preBox(){if(!PRE||!S.pet||S.pet.stage==='egg')return '';const c=S.pensi
   const h=$('pane').querySelector('h3.sub');if(h&&/Équipe \(/.test(h.textContent))h.textContent=h.textContent.replace(/\/3\)/,`/${TEAM_MAX})`);
   const p=[...$('pane').querySelectorAll('p.small')].find(x=>/Ajoute jusqu'à 2/.test(x.textContent));if(p)p.textContent=`Ton compagnon et jusqu'à ${TEAM_MAX-1} Pokémon de la pension. Tous gagnent de l'expérience.`;
   if(PRE){const top=$('pane').querySelector('.stack');(top||$('pane')).insertAdjacentHTML('afterbegin',preBox())}}}
-$('pane').addEventListener('click',e=>{if(!S||!S.pet||S.pet.stage==='egg'||mode!=='idle')return;const g=e.target.closest('[data-gym]'),x=e.target.closest('[data-x="league"],[data-x="tower"],[data-x="train"]');if(!g&&!x)return;
+$('pane').addEventListener('click',e=>{if(!S||!S.pet||S.pet.stage==='egg'||mode!=='idle')return;const gg=e.target.closest('[data-gymgo]');if(gg){e.stopPropagation();openVoyage(gg.dataset.gymgo);return}
+  const g=e.target.closest('[data-gym]'),x=e.target.closest('[data-x="league"],[data-x="tower"],[data-x="train"]');if(!g&&!x)return;
+  if(g&&voyS().at!==GYMS[+g.dataset.gym].at){flash(`L'arène de ${GYMS[+g.dataset.gym].n} est à ${RG[GYMS[+g.dataset.gym].at].n}. Voyage d'abord jusque-là.`);return}
+  if(x&&x.dataset.x==='league'&&voyS().at!=='plateau'){flash('La Ligue se tient au Plateau Céleste. Voyage d\'abord jusque-là.');return}
   e.stopPropagation();e.preventDefault();PRE=g?{kind:'gym',gi:+g.dataset.gym,sel:[...(S.team||[])]}:{kind:x.dataset.x,sel:[...(S.team||[])]};PRE.sel=PRE.sel.filter(u=>S.pension.some(q=>q.uid===u&&q.stage!=='egg'&&!q.away)).slice(0,TEAM_MAX-1);
   renderPane();const b=$('teamPick');if(b)b.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})},true);
 $('pane').addEventListener('click',e=>{const a=e.target.closest('[data-pre]'),go=e.target.closest('[data-pre-go]'),no=e.target.closest('[data-pre-no]');if(!PRE)return;
@@ -1836,6 +1928,7 @@ $('pane').addEventListener('click',e=>{const a=e.target.closest('[data-pre]'),go
 /* ---------- Nouveautés : note de mise à jour par jour ---------- */
 const NEWS=[
  ['2026-11-13','Série, défis et parrainage',['Série quotidienne : reviens chaque jour, la récompense grossit jusqu\'au 7e jour.','Défi commun de la semaine : tous les joueurs capturent ensemble des Pokémon d\'un type, récompense pour tous.','Classement de la semaine entre amis : victoires, captures, Pokédex, Tour.','Parrainage : invite un ami avec ton code dresseur, vous recevez chacun un œuf spécial.','Partage ta carte d\'identité en un geste (WhatsApp, Messenger…).','Les nouveaux joueurs sont guidés pas à pas au début.']],
+ ['2026-12-10','Arènes d\'Aubeval et écran plus clair',['Les champions s\'installent dans notre monde : Pierre à la Galerie des Quartz, Ondine à Port-Écume, Major Bob à Lavandière… Mêmes noms, mêmes badges, mêmes portraits. La Ligue se tient au Plateau Céleste.','Après la Ligue, le bateau de Port-Écume mène à l\'Archipel des Embruns : 9 nouveaux lieux sur sa propre carte, où t\'attendent Albert, Hector, Blanche et les autres champions (niveaux 66 à 87).','Pour défier une arène, ton compagnon doit être dans sa ville : le bouton Y aller ouvre la carte sur le bon lieu.','Tes badges et tes victoires en Ligue sont conservés.','Quand ton Pokémon a très faim, est tout sale ou n\'en peut plus, l\'écran le dit en premier, avant un Pokémon sauvage, et indique le bouton à toucher. Ce bouton clignote.','Récompense du jour : rater un jour ne fait plus rien perdre. Le cycle de 7 jours continue là où tu l\'as laissé.','La récompense se récupère directement depuis le bandeau de la fiche. La fenêtre ne s\'ouvre plus toute seule.','Les Nouveautés s\'ouvrent sur les plus récentes, avec les 3 dernières mises à jour et un bouton pour voir les plus anciennes. La touche Échap les ferme.','Les boutons pour fermer les Nouveautés et la carte de voyage restent visibles en bas de la fenêtre, même sur un petit écran.','Sur téléphone, les noms des boutons de soin sont plus grands et restent affichés dans le petit en-tête des autres onglets.','Les types clairs (Électrik, Glace…) s\'écrivent en foncé pour rester lisibles.','Carte de voyage plus facile au doigt : lieux plus faciles à toucher et boutons plus grands. Les lieux verrouillés tiennent sur une ligne.','Nouvel onglet Voyage : la carte s\'ouvre en un toucher depuis la barre de navigation. On y choisit un voyage avec son Pokémon, ou une expédition seul de 1, 3 ou 8 h. Sur téléphone, le Sac passe dans « Plus ».','Quand un Pokémon sauvage apparaît, un bouton Capturer s\'affiche directement sur l\'écran.']],
  ['2026-12-08.2','Voyages dans la région d\'Aubeval',['La Sortie devient le Voyage : Jouer, puis Voyage, ouvre la carte de la région d\'Aubeval, avec 15 lieux à découvrir (villages, forêt, grotte, port, désert, île volcanique, sommet enneigé…).','Les lieux se débloquent avec le niveau de ton Pokémon le plus fort, du niveau 1 au niveau 50. Ton compagnon passe par les lieux sur sa route : plus c\'est loin, plus le trajet est long.','Animation de voyage : départ, route qui défile avec les lieux traversés, puis arrivée sur place.','Chaque voyage garantit une rencontre sauvage, liée aux types du lieu. Certains lieux cachent un Pokémon qu\'on ne croise presque nulle part ailleurs. Touche l\'écran quand il apparaît pour qu\'il te suive.','3 voyages par jour, et il faut un peu d\'énergie. Deux nouveaux succès : Voyageur (5 lieux) et Tour d\'Aubeval (les 15).']],
  ['2026-12-08','Évolutions, repas et Pension',['Évolutions deux fois plus rapides : 12 h pour la première, 24 h pour la seconde (le lien de 40 reste demandé).','Repas : 20 minutes entre deux repas au lieu de 40.','Pension : tes Pokémon s\'affichent en petite grille, rangés par état (entraînement, repos, œufs). Touche un Pokémon pour voir ses boutons juste en dessous.','Pension : nouveau tri par arrivée, niveau, nom ou type.','La fenêtre des nouveautés ne réapparaît plus une fois lue.','Boîte à idées : un bouton « Proposer une idée » dans les nouveautés et le Journal. Tes idées et tes votes décident des prochaines mises à jour.','Hyper Balls plus faciles à trouver : la mission du jour en donne une dès que ton compagnon est niveau 20, et les expéditions en rapportent plus souvent.','Nouveaux décors : les 14 fonds sont redessinés en vraies scènes (hautes herbes, routes, arbres, lac, volcan…).','Quatre nouveaux fonds de ville : Village de la vallée, Port de pêche, Ville marchande et Village de montagne.','Nouveaux objets dans la boutique : hautes herbes, buisson à baies, panneau de route, lanterne de pierre, fontaine, ordinateur et d\'autres. Les objets déjà achetés restent à toi.','Apparence : titres plus clairs pour le Pokédex et les Succès, équipe de combat en petite grille, Journal et Options mieux rangés, Boutique sur deux colonnes sur téléphone.']],
  ['2026-11-17','Expéditions, bains et temps de jeu',['Expéditions : le bouton est sous chaque Pokémon de la Pension, et il ne fait plus remonter la page.','Expéditions : 3 Pokémon maximum en même temps.','Bain : trois bains d\'affilée maximum, puis il faut attendre le délai. Le bouton Laver respecte désormais ce délai.','Options : ton temps de jeu est affiché (temps où la page est ouverte et visible).','Bain : on ne peut plus laver un Pokémon déjà tout propre pour gagner du lien.','Les chapeaux deviennent des objets tenus utiles : Grelot Zen, Restes, Bandeau Muscle, Pièce Rune et Charme Chroma. Tes chapeaux ont été convertis.','Nouvelle apparence, en sombre ou en clair, avec un menu sur le côté (ordinateur) ou en bas (téléphone). L\'ancienne reste disponible dans Options.','Pension : nouvelles cartes avec le type et la barre d\'expérience. Tous les boutons restent visibles.','Nouvelle apparence plus calme : moins de jaune, titres plus sobres, un seul format de niveau (Niv.) partout.','Capture : chaque Ball a ses Pokémon. Une Ball trop faible garde une petite chance, même sur un légendaire, mais la zone de capture est bien plus étroite.','Nouvelle apparence : Compagnon, Combats, Pokédex, Amis, Succès et Journal suivent aussi le thème choisi.','Capture : viser juste ne suffit pas toujours, le Pokémon peut se libérer (environ 1 fois sur 4 à 1 fois sur 8 selon la Ball). Et un tir juste à côté de la zone peut parfois réussir.','Rencontres : plus ton compagnon monte en niveau, plus tu croises de Pokémon évolués. Ils arrivent à un niveau qui correspond à leur évolution.']],
@@ -1847,14 +1940,17 @@ const NEWS=[
 ];
 NEWS.sort((a,b)=>b[0].localeCompare(a[0]));
 const newsSeenOf=()=>{let l='';try{l=localStorage.getItem('pokenid.newsSeen')||''}catch(e){}const v=S&&S.newsSeen||'';return l>v?l:v};
-const newsHtml=list=>list.map(([d,t,items])=>`<div class="news"><div class="small">${new Date(d.slice(0,10)+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</div><b>${esc(t)}</b><ul>${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+const newsDate=(d,o)=>{const x=new Date(String(d).slice(0,10)+'T12:00');return isNaN(x)?'':x.toLocaleDateString('fr-FR',o)};
+const newsHtml=list=>list.map(([d,t,items])=>`<div class="news"><div class="small">${newsDate(d,{weekday:'long',day:'numeric',month:'long'})}</div><b>${esc(t)}</b><ul>${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
 function showNews(force){if(!S)return;const seen=newsSeenOf(),fresh=NEWS.filter(n=>n[0]>seen);if(!force&&(!fresh.length||!seen&&!S.pet))return;
-  const list=force?NEWS:fresh.slice(0,3);let o=$('newsBox');if(o)o.remove();o=document.createElement('div');o.id='newsBox';o.className='news-overlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Nouveautés');
-  o.innerHTML=`<div class="news-card"><h2>Nouveautés</h2><div class="news-list">${newsHtml(list)}</div><div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><button class="btn" type="button" id="newsIdea">Proposer une idée</button><button class="btn primary" type="button" id="newsOk">C'est parti</button></div></div>`;
-  document.body.appendChild(o);const close=()=>{o.remove();S.newsSeen=NEWS[0][0];try{localStorage.setItem('pokenid.newsSeen',NEWS[0][0])}catch(e){}touch();save(true)};$('newsOk').onclick=close;$('newsIdea').onclick=()=>{close();goIdea()};o.addEventListener('click',e=>{if(e.target===o)close()});$('newsOk').focus()}
+  const all=force?NEWS:fresh,list=all.slice(0,3),more=all.length-list.length;let o=$('newsBox');if(o)o.remove();o=document.createElement('div');o.id='newsBox';o.className='news-overlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Nouveautés');
+  o.innerHTML=`<div class="news-card"><h2 id="newsTitle">Nouveautés</h2><div class="news-list">${newsHtml(list)}</div>${more>0?`<button class="btn" type="button" id="newsMore">Voir les ${more} mise${more>1?'s':''} à jour plus ancienne${more>1?'s':''}</button>`:''}<div class="row newsFoot" style="justify-content:flex-end;gap:8px"><button class="btn" type="button" id="newsIdea">Proposer une idée</button><button class="btn primary" type="button" id="newsOk">C'est parti</button></div></div>`;
+  document.body.appendChild(o);const esc=e=>{if(e.key==='Escape')close()},close=()=>{document.removeEventListener('keydown',esc);o.remove();S.newsSeen=NEWS[0][0];try{localStorage.setItem('pokenid.newsSeen',NEWS[0][0])}catch(e){}touch();save(true)};$('newsOk').onclick=close;$('newsIdea').onclick=()=>{close();goIdea()};o.addEventListener('click',e=>{if(e.target===o)close()});document.addEventListener('keydown',esc);
+  const mb=$('newsMore');if(mb)mb.onclick=()=>{o.querySelector('.news-list').insertAdjacentHTML('beforeend',newsHtml(all.slice(3)));mb.remove();$('newsOk').focus({preventScroll:true})};
+  o.setAttribute('aria-labelledby','newsTitle');o.removeAttribute('aria-label');$('newsOk').focus({preventScroll:true});const top=()=>{o.scrollTop=0;o.querySelectorAll('.news-card,.news-list').forEach(x=>x.scrollTop=0)};top();requestAnimationFrame(top)}
 /* Premier lancement : on ne montre rien, on retient la date. Ensuite : à chaque nouvelle note. */
 setTimeout(()=>{try{if(S&&!newsSeenOf()&&!S.pet){S.newsSeen=NEWS[0][0];try{localStorage.setItem('pokenid.newsSeen',NEWS[0][0])}catch(e){}touch()}else showNews(false)}catch(e){}},2200);
-{const _rp=renderPane;renderPane=function(){_rp();if(!S||tab!=='journal')return;const top=$('pane').querySelector('.stack')||$('pane');if(!$('newsLink'))top.insertAdjacentHTML('afterbegin',`<div class="band" id="newsLink"><b>Mises à jour du jeu</b> : dernière le ${new Date(NEWS[0][0]+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}. <button class="btn" type="button" data-news="1">Voir les nouveautés</button> <button class="btn" type="button" data-idea="1">Proposer une idée</button></div>`)}}
+{const _rp=renderPane;renderPane=function(){_rp();if(!S||tab!=='journal')return;const top=$('pane').querySelector('.stack')||$('pane');if(!$('newsLink'))top.insertAdjacentHTML('afterbegin',`<div class="band" id="newsLink"><b>Mises à jour du jeu</b> : dernière le ${newsDate(NEWS[0][0],{day:'numeric',month:'long'})}. <button class="btn" type="button" data-news="1">Voir les nouveautés</button> <button class="btn" type="button" data-idea="1">Proposer une idée</button></div>`)}}
 $('pane').addEventListener('click',e=>{if(e.target.closest('[data-news]'))showNews(true);if(e.target.closest('[data-idea]'))goIdea()});
 function goIdea(){tab='options';renderPane();setTimeout(()=>{const f=$('sugBox');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});const t=$('sugText');if(t)setTimeout(()=>t.focus({preventScroll:true}),400)}else flash('La boîte à idées est disponible sur la version en ligne du jeu.',4000)},80)}
 
@@ -1899,15 +1995,15 @@ const overlayOpen=()=>!!document.querySelector('.news-overlay');
 /* ---------- 1. Série quotidienne ---------- */
 const STREAK=[['2 Poké Balls',()=>give('ball',2)],['150 ₽',()=>earn(150)],['2 Super Balls',()=>give('super',2)],['300 ₽',()=>earn(300)],['1 Hyper Ball',()=>give('hyper')],['1 capsule technique',()=>{const k=pick(Object.keys(TMS));S.tms=S.tms||{};S.tms[k]=(S.tms[k]||0)+1;return 'CT '+TMS[k][0]}],['Super Bonbon + 500 ₽',()=>{give('candy');earn(500)}]];
 function streakTick(){if(!S)return;const d=ymd();S.streak=S.streak||{n:0,last:'',claimed:true};const s=S.streak;if(s.last===d)return;
-  const y=ymdOf(Date.now()-864e5);s.n=s.last===y?s.n+1:1;s.last=d;s.claimed=false;touch()}
+  s.n=(s.n||0)+1;s.last=d;s.claimed=false;touch()}
 const streakDay=()=>((S.streak.n-1)%7)+1;
-function streakHtml(){const s=S.streak,k=streakDay();return `<h2>Série de ${s.n} jour${s.n>1?'s':''} !</h2><p class="small">Reviens chaque jour : la récompense grossit jusqu'au 7e jour. Si tu manques un jour, la série repart à 1.</p>
+function streakHtml(){const s=S.streak,k=streakDay();return `<h2>Récompense du jour ${k} sur 7</h2><p class="small">Chaque jour où tu passes, la récompense grossit jusqu'au 7e jour, puis le cycle recommence. Rater un jour ne fait rien perdre.</p>
   <div class="streak">${STREAK.map((r,i)=>`<div class="sday ${i+1<k?'done':i+1===k?'today':''}"><b>J${i+1}</b><span>${r[0]}</span></div>`).join('')}</div>
   <div class="row" style="justify-content:flex-end;margin-top:12px">${s.claimed?'<span class="small">Déjà récupérée aujourd\'hui. À demain !</span><button class="btn" type="button" data-streak-close="1">Fermer</button>':`<button class="btn primary" type="button" data-streak-claim="1">Récupérer : ${STREAK[k-1][0]}</button>`}</div>`}
 function showStreak(){if(!S||!S.pet)return;ovl('streakBox',streakHtml())}
-function claimStreak(){const s=S.streak;if(!s||s.claimed)return;const r=STREAK[streakDay()-1],extra=r[1]();s.claimed=true;log(`Série de ${s.n} jours : ${typeof extra==='string'?extra:r[0]}.`);flash(`Récompense du jour : ${typeof extra==='string'?extra:r[0]}`,4500);beep(SND.fan);touch();save(true);const o=$('streakBox');if(o)o.remove();renderPane()}
+function claimStreak(){const s=S.streak;if(!s||s.claimed)return;const r=STREAK[streakDay()-1],extra=r[1]();s.claimed=true;log(`Récompense du jour ${streakDay()} sur 7 : ${typeof extra==='string'?extra:r[0]}.`);flash(`Récompense du jour : ${typeof extra==='string'?extra:r[0]}`,4500);beep(SND.fan);touch();save(true);const o=$('streakBox');if(o)o.remove();renderPane()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-streak-claim]'))claimStreak();else if(e.target.closest('[data-streak-close]')){const o=$('streakBox');if(o)o.remove()}else if(e.target.closest('[data-streak-open]'))showStreak()});
-setInterval(()=>{try{streakTick();if(S&&S.pet&&S.tuto==='done'&&S.streak&&!S.streak.claimed&&!overlayOpen()&&!S.streak.shown){S.streak.shown=ymd();showStreak()}if(S&&S.streak&&S.streak.shown&&S.streak.shown!==ymd())delete S.streak.shown}catch(e){}},3000);
+setInterval(()=>{try{streakTick();}catch(e){}},3000);
 
 /* ---------- 2. Classement de la semaine (amis en ligne) ---------- */
 function wkTick(){if(!S)return;const k=wkKey();if(!S.wk||S.wk.key!==k){S.wk={key:k,base:{win:st('win'),catch:st('catch'),fwin:st('fwin')}};touch()}}
@@ -1979,8 +2075,8 @@ setInterval(()=>{try{tutoDraw()}catch(e){}},400);addEventListener('resize',()=>{
 
 /* ---------- Branchements ---------- */
 {const _rp=renderPane;renderPane=function(){_rp();if(!S)return;
-  if(tab==='fiche'){if(S.pet&&S.streak&&!S.streak.claimed&&S.tuto==='done')$('pane').insertAdjacentHTML('afterbegin',`<div class="band"><b>Récompense du jour disponible</b> (série de ${S.streak.n} jour${S.streak.n>1?'s':''}). <button class="btn primary" type="button" data-streak-open="1">Voir</button></div>`);
-    const c=$('idCard');if(c&&!$('shareCard'))c.insertAdjacentHTML('afterend',`<div class="row" style="margin-top:8px"><button class="btn" type="button" id="shareCard" data-share="1">Partager ma carte</button>${S.streak?`<button class="btn" type="button" data-streak-open="1">Série : ${S.streak.n} j</button>`:''}</div>`)}
+  if(tab==='fiche'){if(S.pet&&S.streak&&!S.streak.claimed&&S.tuto==='done')$('pane').insertAdjacentHTML('afterbegin',`<div class="band bandAct"><p><b>Récompense du jour ${streakDay()} sur 7 :</b> ${STREAK[streakDay()-1][0]}</p><div class="bandBtns"><button class="btn primary" type="button" data-streak-claim="1">Récupérer</button><button class="btn" type="button" data-streak-open="1">Voir la semaine</button></div></div>`);
+    const c=$('idCard');if(c&&!$('shareCard'))c.insertAdjacentHTML('afterend',`<div class="row" style="margin-top:8px"><button class="btn" type="button" id="shareCard" data-share="1">Partager ma carte</button>${S.streak?`<button class="btn" type="button" data-streak-open="1">Récompenses : jour ${streakDay()} sur 7</button>`:''}</div>`)}
   if(tab==='amis'&&NET.st==='ok'){const first=$('pane').querySelector('.stack');const h=refBox()+goalBox()+rankBox();if(h)(first||$('pane')).insertAdjacentHTML('afterend',h);if(!GOAL.doc)goalLoad()}}}
 $('pane').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-rank]')){RANKK=t.closest('[data-rank]').dataset.rank;renderPane();return}
@@ -2026,7 +2122,7 @@ function themeOn(){return !S||!S.opt||S.opt.theme!=='clair'}
 function navSetup(){const tabs=document.querySelector('.tabs');if(!tabs||tabs.dataset.nav)return;tabs.dataset.nav=1;
   const st=document.querySelector('.stage'),nav=document.createElement('nav');nav.className='sidenav';nav.setAttribute('aria-label','Navigation');
   const lg=document.querySelector('.brand img');if(lg)nav.insertAdjacentHTML('afterbegin',`<img class="logo-s" alt="" src="${lg.src}">`);st.insertBefore(nav,st.firstChild);
-  const order=['fiche','pension','sac','gym'],more=document.createElement('div');more.className='tabmore';
+  const order=['fiche','pension','voyage','gym'],more=document.createElement('div');more.className='tabmore';
   order.forEach(k=>{const b=tabs.querySelector(`.tab[data-tab="${k}"]`);if(b)tabs.appendChild(b)});
   [...tabs.querySelectorAll('.tab')].filter(b=>!order.includes(b.dataset.tab)).forEach(b=>more.appendChild(b));
   tabs.appendChild(more);
@@ -2044,10 +2140,10 @@ function devMini(){const d=document.querySelector('.device');if(!d)return;const 
   d.classList.toggle('mini',want);d.classList.toggle('dfiche',tab==='fiche');
   $('devx').textContent=want?'Agrandir ▾':'Réduire ▴';
   const p=S&&S.pet,n=$('devname');if(n)n.innerHTML=p&&p.stage!=='egg'?`${esc(petName(p))}<small>Niv. ${p.level}</small>`:'Œuf';
-  const mb=document.querySelector('.morebtn');if(mb)mb.classList.toggle('on',!['fiche','pension','sac','gym'].includes(tab))}
+  const mb=document.querySelector('.morebtn');if(mb)mb.classList.toggle('on',!['fiche','pension','voyage','gym'].includes(tab))}
 function themeApply(){document.documentElement.classList.toggle('thC',themeOn());document.documentElement.classList.toggle('thL',!!S&&!!S.opt&&S.opt.theme==='lumiere');navPlace();devMini()}
 try{navSetup();themeApply()}catch(e){}
-{const _rpT=renderPane;renderPane=function(){_rpT();try{themeApply();if(tab==='options'&&!$('themeBox'))$('pane').insertAdjacentHTML('afterbegin',`<div class="band" id="themeBox"><b>Apparence :</b> <span class="row" style="display:inline-flex;gap:8px;margin-left:6px;flex-wrap:wrap">${[['sombre','Nouveau sombre'],['lumiere','Nouveau clair'],['clair','Classique']].map(([k,l])=>`<button class="btn ${(S.opt.theme||'sombre')===k?'primary':''}" type="button" data-theme="${k}">${l}</button>`).join('')}</span></div>`)}catch(e){}}}
+{const _rpT=renderPane;renderPane=function(){_rpT();try{themeApply();if(tab==='options'&&!$('themeBox'))$('pane').insertAdjacentHTML('afterbegin',`<div class="band" id="themeBox"><b>Apparence :</b> <span class="row" style="display:inline-flex;gap:8px;margin-left:6px;flex-wrap:wrap">${[['sombre','Nouveau sombre'],['lumiere','Nouveau clair'],['clair','Classique']].map(([k,l])=>`<button class="btn ${(S.opt.theme||'sombre')===k?'primary':''}" type="button" data-theme="${k}">${l}</button>`).join('')}</span></div>`);if(tab==='options'&&!$('optTitle'))$('pane').insertAdjacentHTML('afterbegin','<h2 id="optTitle">Options</h2>')}catch(e){}}}
 $('pane').addEventListener('click',e=>{const b=e.target.closest('[data-theme]');if(!b)return;S.opt.theme=b.dataset.theme;touch();save(true);renderPane()});
 setInterval(()=>{try{devMini()}catch(e){}},300);
 /* ----- Étape 2 : cartes de la Pension au style C ----- */
@@ -2230,6 +2326,7 @@ bgK='';
 
 
 addEventListener('resize',()=>{try{devMini()}catch(e){}});
+try{const ic=objCanvas('panneau');if(ic){const u=ic.toDataURL();ICONS.voyage=u;document.querySelectorAll('.tab[data-tab="voyage"] .tabimg').forEach(x=>x.src=u)}}catch(e){}
 </script>
 <style id="themeC">
 /* ===== Thème C (sombre) ===== */
